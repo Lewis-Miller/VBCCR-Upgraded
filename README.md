@@ -126,3 +126,9 @@ Add the **5-file core** above plus the files listed for each control:
 
 - **Demo App:** Open [`Demo/ComCtlsDemo.vbp`](Demo/ComCtlsDemo.vbp) in VB6 (or compile with `VB6.EXE /make`). Check the **`New Controls`** menu in the main window to test **`ScrollBar`**, **`ScrollViewport`**, **`GDIPicture`**, and **`ToggleSwitch`**.
 - **Test Bench:** Open [`TestBench/TestBench.vbp`](TestBench/TestBench.vbp) or run `TestBench.exe /autorun` to execute all 19 automated test suites and verify `TestBench\test_results.log`.
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
