@@ -94,6 +94,9 @@ Private Declare Function CopyIcon Lib "user32" (ByVal hIcon As Long) As Long
 Private Declare Function DestroyIcon Lib "user32" (ByVal hIcon As Long) As Long
 Private Declare Function DrawEdge Lib "user32" (ByVal hDC As Long, ByRef qRC As RECT, ByVal Edge As Long, ByVal grfFlags As Long) As Long
 Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal XSrc As Long, ByVal YSrc As Long, ByVal dwRop As Long) As Long
+Private Declare Function CreateSolidBrush Lib "gdi32" (ByVal crColor As Long) As Long
+Private Declare Function FillRect Lib "user32" (ByVal hDC As Long, ByRef lpRect As RECT, ByVal hBrush As Long) As Long
+Private Declare Function DeleteObject Lib "gdi32" (ByVal hObject As Long) As Long
 
 #If ImplementThemedButton = True Then
 
@@ -308,6 +311,16 @@ With PropBag
 .WriteProperty "Picture", PropPicture, Nothing
 .WriteProperty "PictureAlignment", PropPictureAlignment, CCLeftRightAlignmentLeft
 End With
+End Sub
+
+Private Sub UserControl_AmbientChanged(PropertyName As String)
+If FrameDesignMode = True And PropTransparent = True Then
+    If PropertyName = "BackColor" Or PropertyName = vbNullString Then Call DrawFrame
+End If
+End Sub
+
+Private Sub UserControl_Show()
+If FrameDesignMode = True And PropTransparent = True Then Call DrawFrame
 End Sub
 
 Private Sub UserControl_Click()
@@ -834,6 +847,39 @@ Attribute ContainedControls.VB_Description = "Returns a collection that allows a
 Set ContainedControls = UserControl.ContainedControls
 End Property
 
+Private Function GetDesignContainerBackColor() As OLE_COLOR
+On Error Resume Next
+GetDesignContainerBackColor = Ambient.BackColor
+Dim Cont As Object
+Set Cont = UserControl.Extender.Container
+Dim Depth As Long
+Do While Not Cont Is Nothing And Depth < 16
+    Depth = Depth + 1
+    Dim IsTrans As Boolean
+    IsTrans = False
+    Err.Clear
+    IsTrans = CBool(Cont.Transparent)
+    If Err.Number = 0 And IsTrans = True Then
+        Dim NextCont As Object
+        Set NextCont = Nothing
+        Err.Clear
+        Set NextCont = Cont.Container
+        If Err.Number = 0 And Not NextCont Is Nothing Then
+            Set Cont = NextCont
+        Else
+            Exit Do
+        End If
+    Else
+        Err.Clear
+        Dim Clr As OLE_COLOR
+        Clr = Cont.BackColor
+        If Err.Number = 0 Then GetDesignContainerBackColor = Clr
+        Exit Do
+    End If
+Loop
+On Error GoTo 0
+End Function
+
 Private Sub DrawFrame()
 Static InProc As Boolean
 If InProc = True Then Exit Sub
@@ -841,15 +887,27 @@ InProc = True
 With UserControl
 Set .Picture = Nothing
 .Cls
-If PropTransparent = True And FrameDesignMode = False And .ContainerHwnd <> 0 Then
-    Dim WndRect As RECT, P As POINTAPI
-    GetWindowRect .hWnd, WndRect
-    MapWindowPoints HWND_DESKTOP, .ContainerHwnd, WndRect, 2
-    P.X = WndRect.Left
-    P.Y = WndRect.Top
-    SetViewportOrgEx .hDC, -P.X, -P.Y, P
-    SendMessage .ContainerHwnd, WM_PAINT, .hDC, ByVal 0&
-    SetViewportOrgEx .hDC, P.X, P.Y, P
+If PropTransparent = True Then
+    If FrameDesignMode = False Then
+        If .ContainerHwnd <> 0 Then
+            Dim WndRect As RECT, P As POINTAPI
+            GetWindowRect .hWnd, WndRect
+            MapWindowPoints HWND_DESKTOP, .ContainerHwnd, WndRect, 2
+            P.X = WndRect.Left
+            P.Y = WndRect.Top
+            SetViewportOrgEx .hDC, -P.X, -P.Y, P
+            SendMessage .ContainerHwnd, WM_PAINT, .hDC, ByVal 0&
+            SetViewportOrgEx .hDC, P.X, P.Y, P
+        End If
+    Else
+        Dim DesignRect As RECT, hDesignBrush As Long
+        GetClientRect .hWnd, DesignRect
+        hDesignBrush = CreateSolidBrush(WinColor(GetDesignContainerBackColor()))
+        If hDesignBrush <> 0 Then
+            FillRect .hDC, DesignRect, hDesignBrush
+            DeleteObject hDesignBrush
+        End If
+    End If
 End If
 If PropBorderStyle <> vbBSNone Then
     Dim ClientRect As RECT, BoundingRect As RECT, ExtentRect As RECT, Format As Long, OldBkMode As Long

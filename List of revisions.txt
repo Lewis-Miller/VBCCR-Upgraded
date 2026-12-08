@@ -10,7 +10,7 @@ Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-J
 
 - Control fixes & IDE notes:
 
-  - (FrameW, CheckBoxW, OptionButtonW, CommandButtonW, LinkLabel, CommandLink, Slider, ToolBar): fixed transparent/drag background artifacts on move, restored FrameW.BorderStyle dropdown enum, and added UseThemeForeColor (default False) so ForeColor applies under Visual Styles
+  - (FrameW, CheckBoxW, OptionButtonW, CommandButtonW, LinkLabel, CommandLink, Slider, ToolBar): fixed transparent/drag background artifacts on move, made FrameW honor Transparent = True in design mode, restored FrameW.BorderStyle dropdown enum, and added UseThemeForeColor (default False) so ForeColor applies under Visual Styles
 
   - (CoolBar, RichTextBox): fixed Error 438 when assigning band child controls in the CoolBar Bands property page and restored BorderStyle dropdown enums on both controls
 
