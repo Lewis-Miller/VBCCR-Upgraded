@@ -1,0 +1,522 @@
+VERSION 5.00
+Begin VB.PropertyPage PPToggleSwitchGeneral 
+   Caption         =   "General"
+   ClientHeight    =   3840
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   5925
+   LockControls    =   -1  'True
+   PaletteMode     =   0  'Halftone
+   ScaleHeight     =   3840
+   ScaleWidth      =   5925
+   Begin VB.CheckBox CheckValue 
+      Caption         =   "Value"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   0
+      Top             =   120
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckEnabled 
+      Caption         =   "Enabled"
+      Height          =   285
+      Left            =   1560
+      TabIndex        =   1
+      Top             =   120
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckLocked 
+      Caption         =   "Locked"
+      Height          =   285
+      Left            =   3000
+      TabIndex        =   2
+      Top             =   120
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckAnimated 
+      Caption         =   "Animated"
+      Height          =   285
+      Left            =   4440
+      TabIndex        =   3
+      Top             =   120
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckTransparent 
+      Caption         =   "Transparent"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   4
+      Top             =   420
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckAutoSize 
+      Caption         =   "AutoSize"
+      Height          =   285
+      Left            =   1560
+      TabIndex        =   5
+      Top             =   420
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckDPIScale 
+      Caption         =   "DPIScale"
+      Height          =   285
+      Left            =   3000
+      TabIndex        =   6
+      Top             =   420
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckUseMnemonic 
+      Caption         =   "UseMnemonic"
+      Height          =   285
+      Left            =   4440
+      TabIndex        =   7
+      Top             =   420
+      Width           =   1440
+   End
+   Begin VB.CheckBox CheckVisualStyles 
+      Caption         =   "VisualStyles"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   8
+      Top             =   720
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckMouseTrack 
+      Caption         =   "MouseTrack"
+      Height          =   285
+      Left            =   1560
+      TabIndex        =   9
+      Top             =   720
+      Width           =   1320
+   End
+   Begin VB.CheckBox CheckRightToLeft 
+      Caption         =   "RightToLeft"
+      Height          =   285
+      Left            =   3000
+      TabIndex        =   10
+      Top             =   720
+      Width           =   1320
+   End
+   Begin VB.TextBox TextCaption 
+      Height          =   315
+      Left            =   1320
+      TabIndex        =   12
+      Top             =   1140
+      Width           =   4440
+   End
+   Begin VB.TextBox TextOnCaption 
+      Height          =   315
+      Left            =   1320
+      TabIndex        =   14
+      Top             =   1560
+      Width           =   1560
+   End
+   Begin VB.TextBox TextOffCaption 
+      Height          =   315
+      Left            =   4200
+      TabIndex        =   16
+      Top             =   1560
+      Width           =   1560
+   End
+   Begin VB.ComboBox ComboTextPlacement 
+      Height          =   315
+      Left            =   1320
+      Style           =   2  'Dropdown List
+      TabIndex        =   18
+      Top             =   1980
+      Width           =   2160
+   End
+   Begin VB.ComboBox ComboStyle 
+      Height          =   315
+      Left            =   4200
+      Style           =   2  'Dropdown List
+      TabIndex        =   20
+      Top             =   1980
+      Width           =   1560
+   End
+   Begin VB.TextBox TextSwitchWidth 
+      Height          =   315
+      Left            =   1320
+      TabIndex        =   22
+      Top             =   2400
+      Width           =   840
+   End
+   Begin VB.TextBox TextSwitchHeight 
+      Height          =   315
+      Left            =   3120
+      TabIndex        =   24
+      Top             =   2400
+      Width           =   840
+   End
+   Begin VB.TextBox TextTextGap 
+      Height          =   315
+      Left            =   4920
+      TabIndex        =   26
+      Top             =   2400
+      Width           =   840
+   End
+   Begin VB.ComboBox ComboMousePointer 
+      Height          =   315
+      Left            =   1320
+      Style           =   2  'Dropdown List
+      TabIndex        =   28
+      Top             =   2820
+      Width           =   4440
+   End
+   Begin VB.Label LabelCaption 
+      Caption         =   "Caption:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   11
+      Top             =   1185
+      Width           =   1140
+   End
+   Begin VB.Label LabelOnCaption 
+      Caption         =   "OnCaption:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   13
+      Top             =   1605
+      Width           =   1140
+   End
+   Begin VB.Label LabelOffCaption 
+      Caption         =   "OffCaption:"
+      Height          =   240
+      Left            =   3060
+      TabIndex        =   15
+      Top             =   1605
+      Width           =   1080
+   End
+   Begin VB.Label LabelTextPlacement 
+      Caption         =   "TextPlacement:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   17
+      Top             =   2025
+      Width           =   1140
+   End
+   Begin VB.Label LabelStyle 
+      Caption         =   "Style:"
+      Height          =   240
+      Left            =   3600
+      TabIndex        =   19
+      Top             =   2025
+      Width           =   540
+   End
+   Begin VB.Label LabelSwitchWidth 
+      Caption         =   "SwitchWidth:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   21
+      Top             =   2445
+      Width           =   1140
+   End
+   Begin VB.Label LabelSwitchHeight 
+      Caption         =   "Height:"
+      Height          =   240
+      Left            =   2340
+      TabIndex        =   23
+      Top             =   2445
+      Width           =   720
+   End
+   Begin VB.Label LabelTextGap 
+      Caption         =   "TextGap:"
+      Height          =   240
+      Left            =   4140
+      TabIndex        =   25
+      Top             =   2445
+      Width           =   720
+   End
+   Begin VB.Label LabelMousePointer 
+      Caption         =   "MousePointer:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   27
+      Top             =   2865
+      Width           =   1140
+   End
+End
+Attribute VB_Name = "PPToggleSwitchGeneral"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+Option Explicit
+Private FreezeChanged As Boolean
+
+Private Sub PropertyPage_Initialize()
+Call ComCtlsShowAllUIStates(PropertyPage.hWnd)
+With ComboTextPlacement
+    .AddItem "0 - TextAfter": .ItemData(.NewIndex) = TglTextAfter
+    .AddItem "1 - TextBefore": .ItemData(.NewIndex) = TglTextBefore
+    .AddItem "2 - TextBeforeSplit": .ItemData(.NewIndex) = TglTextBeforeSplit
+    .AddItem "3 - TextAfterSplit": .ItemData(.NewIndex) = TglTextAfterSplit
+End With
+With ComboStyle
+    .AddItem "0 - Modern": .ItemData(.NewIndex) = TglStyleModern
+    .AddItem "1 - Filled": .ItemData(.NewIndex) = TglStyleFilled
+End With
+Call ComCtlsPPInitComboMousePointer(ComboMousePointer)
+End Sub
+
+Private Function TryParseLong(ByVal TextVal As String, ByRef OutVal As Long) As Boolean
+Dim Trimmed As String
+Trimmed = Trim$(TextVal)
+If Not IsNumeric(Trimmed) Then Exit Function
+If InStr(Trimmed, ".") > 0 Or InStr(Trimmed, ",") > 0 Then Exit Function
+On Error Resume Next
+OutVal = CLng(Trimmed)
+If Err.Number = 0 Then
+    TryParseLong = CBool(CDbl(Trimmed) = CDbl(OutVal))
+End If
+On Error GoTo 0
+End Function
+
+Private Sub MarkChanged()
+If FreezeChanged = False Then PropertyPage.Changed = True
+End Sub
+
+Private Sub PropertyPage_ApplyChanges()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+On Error Resume Next
+PropertyPage.ValidateControls
+If Err.Number = 380 Then Exit Sub
+On Error GoTo 0
+
+Dim SwW As Long, SwH As Long, Gap As Long
+If Not TryParseLong(TextSwitchWidth.Text, SwW) Or SwW < 20 Or SwW > 200 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseLong(TextSwitchHeight.Text, SwH) Or SwH < 12 Or SwH > 100 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseLong(TextTextGap.Text, Gap) Or Gap < 0 Or Gap > 100 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+
+Dim PlaceVal As Long, StyleVal As Long, MPVal As Integer
+If ComboTextPlacement.ListIndex > -1 Then PlaceVal = ComboTextPlacement.ItemData(ComboTextPlacement.ListIndex) Else PlaceVal = TglTextAfter
+If ComboStyle.ListIndex > -1 Then StyleVal = ComboStyle.ItemData(ComboStyle.ListIndex) Else StyleVal = TglStyleModern
+If ComboMousePointer.ListIndex > -1 Then MPVal = CInt(ComboMousePointer.ItemData(ComboMousePointer.ListIndex)) Else MPVal = 0
+
+Dim Obj As Object
+For Each Obj In PropertyPage.SelectedControls
+    With Obj
+        .Value = CBool(CheckValue.Value = vbChecked)
+        .Enabled = CBool(CheckEnabled.Value = vbChecked)
+        .Locked = CBool(CheckLocked.Value = vbChecked)
+        .Animated = CBool(CheckAnimated.Value = vbChecked)
+        .Transparent = CBool(CheckTransparent.Value = vbChecked)
+        .AutoSize = CBool(CheckAutoSize.Value = vbChecked)
+        .DPIScale = CBool(CheckDPIScale.Value = vbChecked)
+        .UseMnemonic = CBool(CheckUseMnemonic.Value = vbChecked)
+        .VisualStyles = CBool(CheckVisualStyles.Value = vbChecked)
+        .MouseTrack = CBool(CheckMouseTrack.Value = vbChecked)
+        .RightToLeft = CBool(CheckRightToLeft.Value = vbChecked)
+        .Caption = TextCaption.Text
+        .OnCaption = TextOnCaption.Text
+        .OffCaption = TextOffCaption.Text
+        .TextPlacement = PlaceVal
+        .Style = StyleVal
+        .SwitchWidth = SwW
+        .SwitchHeight = SwH
+        .TextGap = Gap
+        .MousePointer = MPVal
+    End With
+Next Obj
+Call PropertyPage_SelectionChanged
+End Sub
+
+Private Sub PropertyPage_SelectionChanged()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+Dim i As Long
+FreezeChanged = True
+With PropertyPage.SelectedControls(0)
+    CheckValue.Value = IIf(.Value = True, vbChecked, vbUnchecked)
+    CheckEnabled.Value = IIf(.Enabled = True, vbChecked, vbUnchecked)
+    CheckLocked.Value = IIf(.Locked = True, vbChecked, vbUnchecked)
+    CheckAnimated.Value = IIf(.Animated = True, vbChecked, vbUnchecked)
+    CheckTransparent.Value = IIf(.Transparent = True, vbChecked, vbUnchecked)
+    CheckAutoSize.Value = IIf(.AutoSize = True, vbChecked, vbUnchecked)
+    CheckDPIScale.Value = IIf(.DPIScale = True, vbChecked, vbUnchecked)
+    CheckUseMnemonic.Value = IIf(.UseMnemonic = True, vbChecked, vbUnchecked)
+    CheckVisualStyles.Value = IIf(.VisualStyles = True, vbChecked, vbUnchecked)
+    CheckMouseTrack.Value = IIf(.MouseTrack = True, vbChecked, vbUnchecked)
+    CheckRightToLeft.Value = IIf(.RightToLeft = True, vbChecked, vbUnchecked)
+    TextCaption.Text = .Caption
+    TextOnCaption.Text = .OnCaption
+    TextOffCaption.Text = .OffCaption
+    For i = 0 To ComboTextPlacement.ListCount - 1
+        If ComboTextPlacement.ItemData(i) = .TextPlacement Then
+            ComboTextPlacement.ListIndex = i
+            Exit For
+        End If
+    Next i
+    For i = 0 To ComboStyle.ListCount - 1
+        If ComboStyle.ItemData(i) = .Style Then
+            ComboStyle.ListIndex = i
+            Exit For
+        End If
+    Next i
+    TextSwitchWidth.Text = CStr(.SwitchWidth)
+    TextSwitchHeight.Text = CStr(.SwitchHeight)
+    TextTextGap.Text = CStr(.TextGap)
+    For i = 0 To ComboMousePointer.ListCount - 1
+        If ComboMousePointer.ItemData(i) = .MousePointer Then
+            ComboMousePointer.ListIndex = i
+            Exit For
+        End If
+    Next i
+End With
+FreezeChanged = False
+PropertyPage.Changed = False
+End Sub
+
+Private Sub CheckValue_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckEnabled_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckLocked_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckAnimated_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckTransparent_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckAutoSize_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckDPIScale_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckUseMnemonic_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckVisualStyles_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckMouseTrack_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckRightToLeft_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboTextPlacement_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboStyle_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboMousePointer_Click()
+Call MarkChanged
+End Sub
+
+Private Sub TextCaption_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextOnCaption_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextOffCaption_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextSwitchWidth_GotFocus()
+If Not TextSwitchWidth.SelStart = 0 Then Exit Sub
+TextSwitchWidth.SelLength = Len(TextSwitchWidth.Text)
+End Sub
+
+Private Sub TextSwitchWidth_LostFocus()
+TextSwitchWidth.SelStart = 0
+End Sub
+
+Private Sub TextSwitchWidth_Change()
+If FreezeChanged = True Then Exit Sub
+Call MarkChanged
+End Sub
+
+Private Sub TextSwitchWidth_Validate(Cancel As Boolean)
+Dim V As Long
+If Not TryParseLong(TextSwitchWidth.Text, V) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+ElseIf V < 20 Or V > 200 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+End If
+End Sub
+
+Private Sub TextSwitchHeight_GotFocus()
+If Not TextSwitchHeight.SelStart = 0 Then Exit Sub
+TextSwitchHeight.SelLength = Len(TextSwitchHeight.Text)
+End Sub
+
+Private Sub TextSwitchHeight_LostFocus()
+TextSwitchHeight.SelStart = 0
+End Sub
+
+Private Sub TextSwitchHeight_Change()
+If FreezeChanged = True Then Exit Sub
+Call MarkChanged
+End Sub
+
+Private Sub TextSwitchHeight_Validate(Cancel As Boolean)
+Dim V As Long
+If Not TryParseLong(TextSwitchHeight.Text, V) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+ElseIf V < 12 Or V > 100 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+End If
+End Sub
+
+Private Sub TextTextGap_GotFocus()
+If Not TextTextGap.SelStart = 0 Then Exit Sub
+TextTextGap.SelLength = Len(TextTextGap.Text)
+End Sub
+
+Private Sub TextTextGap_LostFocus()
+TextTextGap.SelStart = 0
+End Sub
+
+Private Sub TextTextGap_Change()
+If FreezeChanged = True Then Exit Sub
+Call MarkChanged
+End Sub
+
+Private Sub TextTextGap_Validate(Cancel As Boolean)
+Dim V As Long
+If Not TryParseLong(TextTextGap.Text, V) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+ElseIf V < 0 Or V > 100 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+End If
+End Sub

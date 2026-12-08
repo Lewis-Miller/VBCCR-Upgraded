@@ -1,0 +1,103 @@
+List of revisions (VBCCR-Upgraded):
+Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-Jun-2020).
+
+08-Dec-2026
+- Reorganized repository structure for standalone distribution:
+
+  - Moved the ComCtlsDemo application and all demo forms into Demo\ and updated relative paths in Demo\ComCtlsDemo.vbp
+
+  - Added README.md documenting the 5-file core, stability/bug fixes, all 37 controls, and the 4 new controls under Demo's "New Controls" menu.
+
+  - Replaced legacy upstream "List of revisions.txt" with this VBCCR-Upgraded revision history.
+
+
+06-Dec-2026
+- Added 4 new standalone controls (all built on the 5-file core and available under the "New Controls" menu in Demo\ComCtlsDemo.vbp):
+
+  - ToggleSwitch (Builds\ToggleSwitch\): Modern Fluent/iOS-style toggle switch with GDI+ anti-aliased rendering and GDI fallback, smooth 120ms cubic ease-out animation, 4 RTL-aware TextPlacement modes, Transparent parent pass-through, Unicode Caption with "&" mnemonic, BeforeToggle(Cancel)/Click/Change, and PPToggleSwitchGeneral.pag.
+
+  - GDIPicture & GDIPictureBox (Builds\GDIPicture\): Refcounted GDI+ startup/shutdown token manager (GDIPictureBase.bas), standalone GDIPicture class (PNG/JPEG/GIF/BMP/TIFF/ICO load/save, IStream, multi-frame delay, GetPixelARGB/SetPixelARGB, RotateFlip/CreateScaled, DrawToDC with 6 scale modes/opacity/crop/rotation), and alpha-composited GDIPictureBox control with AutoSize, DPIScale, Transparent, and PPGDIPictureBoxGeneral.pag.
+
+  - ScrollViewport (Builds\ScrollViewport\): 32-bit scrollable ControlContainer UserControl supporting Auto/Horizontal/Vertical/Both/None scrollbars, AutoSizeContent, Padding*, LiveScroll, vertical/Shift-horizontal/WM_MOUSEHWHEEL scrolling, AutoScrollIntoView/ScrollControlIntoView across windowed/nested/windowless controls, KeyboardScroll, and PPScrollViewportGeneral.pag.
+
+  - ScrollBar (Builds\ScrollBar\): Standalone themed 32-bit horizontal/vertical Win32 SCROLLBAR control with scaled-span fallback (> 2,147,483,647), LiveScroll, DisableNoScroll, WM_MOUSEWHEEL/WM_MOUSEHWHEEL accumulation, IdealSize, and PPScrollBarGeneral.pag.
+
+- New control bug fixes & refinements:
+
+  - GDIPicture package: Added FILE_SHARE_DELETE and chunked ReadFile loop, normalized relative paths, guarded IStream::Seek trailing capacity padding in SaveBytes and EOF rewind retry in LoadStream, fixed CombineModeIntersect/WrapModeTile/odd rotation sub-pixel centering, fixed Transparent client-origin MapWindowPoints + WM_PRINTCLIENT fallback, and added LoadStream/LoadRes/LastStatus.
+
+  - (ScrollBar, ToggleSwitch): Fixed mouse-click focus forwarding & WM_SHOWWINDOW/WM_DESTROY/Destroy* IPAO teardown, wheel reversal reset, scaled-range mid-range SIF_POS bijection, LiveScroll = False SB_ENDSCROLL thumb snap-back, ToggleSwitch KeyDown/KeyUp/KeyPress + KeyCode = 0 suppression, 49.7-day GetTickCount wraparound via CLngToULng, and Transparent WM_PRINTCLIENT fallback.
+
+  - ScrollViewport: Added TIMER_FOCUSWATCH auto-scroll tracking, deferred design-time ScrollX/ScrollY until UserControl_Show, fixed LiveScroll = False cancel snap-back, DisableNoScroll bar sizing, >65535 ReadTrackPos32 offsets, nested Container.ScaleMode in ScrollControlIntoView, and wheel reversal/axis-switch resets.
+
+- TreeView, ToolBar, and ListView fixes:
+
+  - TreeView: Added PropNodes membership validation in FNodeIsValid (Err 35610), fixed DestroyTreeView/Terminate teardown order before FDetachAll, rewrote FNodesRemove/Clear to pin/detach node objects safely around TVM_DELETEITEM, added post-RaiseEvent handle/validity guards, fixed NM_CLICK/NM_DBLCLK checkbox handling, and dynamically rebuilt ComboImageList in PPTreeViewGeneral.pag.
+
+  - ToolBar: Captured & initialized ToolBarToolTipHandle and cleaned orphaned tooltip HWNDs, fixed mouse enter/leave/click state ordering, wrapped NextButtonID safely (1..65535), removed Count = 1 vertical resize clamp, prevented FButtonCustomWidth Integer overflow (Err 380), guarded CreatePopupMenu & separator MII.fState, added circular FExtender/Buttons/ButtonMenus Tag checks (Err 35700), and improved PPToolBarGeneral/PPToolBarButtons ApplyChanges & validation.
+
+  - ListView: Fixed UserControl_Terminate teardown order before collection detachment, allowed ColumnHeaderIcons binding prior to SysHeader32 creation, dynamically resized FListItemTileViewIndices (>20), added IsAttachedTo(ObjPtr(Me)) ownership checks on selection/group setters, added stable PropSubItemID preventing aliasing on Remove/Insert, added FDetach/IsAttached to LvwVirtualListItem/LvwVirtualListItems, fixed virtual LVN_GETDISPINFO/LVN_ODFINDITEM/checkbox toggling, and improved PPListView* multi-selection & FreezeChanged validation.
+
+- Expanded TestBench\TestBench.vbp to 19 automated test suites (using only the 5-file core plus local *Base.bas modules); TestBench.exe /autorun passed all checks (Passed=1783, Failed=0).
+
+
+05-Dec-2026
+- Additional control bug fixes & improvements:
+
+  - (ImageList, LabelW, FrameW): Added ImlListImage/ImlListImages detachment & writable Key, atomic wide-strip FListImagesAdd rollback, CopyIcon + DestroyIcon fallback in LabelW/FrameW MousePointer Let, Unicode Caption persistence on LabelW/FrameW, and 64-byte DTTOPTS on FrameW.
+
+  - (CommandButtonW, CheckBoxW, OptionButtonW): Extended DTTOPTS to 64 bytes, fixed SplitButtonGlyph operator precedence & ILC_COLOR32 rollback, preserved custom ForeColor across Appearance changes, deferred OptionButtonW focus selection via PostMessage UM_FOCUSSELECT, and invalidated transparent/owner-draw brushes on WM_MOVE/WM_THEMECHANGED.
+
+  - (TextBoxW, ProgressBar, Slider): Preserved Modified/margins/focus/scroll positions across ReCreateTextBox, validated LineNumber < 1 in ScrollToLine, prevented spurious Change/DataChanged in ProgressBar/Slider Create*, fixed StepIt negative Step clamping, and fixed CDbl range math in Slider SelStart/SelLength.
+
+  - (ListBoxW, ComboBoxW): Preserved focus and suppressed spurious Scroll events on TopIndex restore in ReCreate*, rejected LB_ERRSPACE/CB_ERRSPACE (-2), and fixed ComboBoxW empty-string FindItem selection in DropDownList mode.
+
+  - (RichTextBox, StatusBar): Fixed STGM_CREATE (&H1000&), OverTypeMode Shift+Insert/Ctrl+Insert handling, SelLength = &H7FFFFFFF overflow, multi-page SelPrint, and LeftMargin/RightMargin reset on RichTextBox; added SbrPanel/SbrPanels detachment, fixed >255 panel SB_SETTEXT/SB_SIMPLEID off-by-one corruption, fixed MDIForm size grip (Object instead of VB.Form), and stopped idle 100ms panel timer when all panels are static text.
+
+- Control upgrades & bug fixes:
+
+  - StatusBar: Added writable SbrPanel.Key, FChangeKey, circular Tag guard, atomic SbrPanels.Add/Remove/Clear, InitPanelsForeColor default vbButtonText, WM_DRAWITEM/WM_NOTIFY lParam = 0 guards, and decoupled PPStatusBarPanels from CommonDialog.cls.
+
+  - RichTextBox: Fixed re-entrant .SelStart = Len(.Text) & >64 KB truncation by rewriting Text/SelText Get via EM_GETTEXTEX(GT_USECRLF), raising MaxLength = 0 limit to &H7FFFFFFE, adding cookie-indexed RichTextBoxBase stream slots & RtfOleCallbackDetach, fixing MultiLine default (True), removing IDEStop, and decoupling PPRichTextBoxGeneral from CommonDialog.cls.
+
+  - TreeView: Updated VTableHandle.DeActivateIPAO(Optional ByVal This As Object = Nothing) and released IPAO in UserControl_Hide/WM_KILLFOCUS; migrated TreeView to IWinSubclass + TreeViewBase.bas; fixed FNodeExpanded cancel, >260-char FNodeText/MoveNodes, root FNodeMove, multi-char PathSeparator, and TVN_GETINFOTIP 2-byte NUL writes.
+
+  - CoolBar: Migrated to IWinSubclass; added writable CbrBand.Key, atomic CbrBands.Add, ID-resolved self-calibrating SetBandChildSize fixing RBBS_FIXEDSIZE MinWidth/MinHeight drift, 64-byte DTTOPTS, RBN_CHILDSIZE ComboBox fallback, and decoupled PPCoolBarBands from CommonDialog.cls.
+
+  - ToolBar: Migrated to IWinSubclass; added writable Key & detachment across TbrButton/TbrButtonMenu, atomic TbrButtons.Add, ReCreateToolBar Object Tag preservation, TBN_GETINFOTIP 2-byte NUL write, and in-place PPToolBarButtons Apply.
+
+  - ListView: Migrated to IWinSubclass + ListViewBase.bas; added writable Key & detachment across LvwGroup/LvwListSubItem, fixed FGroupsAdd always setting LVGF_HEADER with StrPtr("") (fixing 0xc0000005 AV in Windows 11 comctl32.dll v6.10 on LVM_GETGROUPINFO), fixed LvwGroup.Icon PropID bug, LVIM_AFTER bit test, Col 0 alignment/subitem off-by-one, and LVN_GETINFOTIP/LVN_GETDISPINFO 2-byte NUL writes.
+
+- Shared lifecycle & demo fixes:
+
+  - Standardized UserControl_Hide + DeActivateIPAO(Me) across all 23 IPAO controls and WM_NOTIFY lParam = 0 Exit Function guards across all controls.
+
+  - Removed obsolete ComCtlsRequestMouseLeave from ComCtlsBase.bas and ComCtlsInitIDEStopProtection from Common\Startup.bas; fixed VirtualControlsForm.frm FindVirtualItem Count check.
+
+
+04-Dec-2026
+- Core architecture & subclassing overhaul:
+
+  - Replaced legacy ISubclass + IDEStop IAT hooking with IWinSubclass.cls and modSubclass.bas using comctl32.dll ordinals #410-#413 and an embedded 69-byte vba6.dll!EbMode native x86 IDE-safety thunk with automatic WM_NCDESTROY cleanup.
+
+  - Made VTableHandle.bas 100% standalone (no Common.bas dependency); fixed IPPB_GetPredefinedStrings UTF-16 heap corruption/leaks, VTableIPAOData refcount underflow, double-patch guards, and full IEnumVARIANT COM compliance.
+
+  - Consolidated 5 core VisualStyles functions and 44 Common.bas helpers into ComCtlsBase.bas (fixing AccelCharCode escaped "&&" scan, GetClipboardText GlobalUnlock handle, ComCtlsSetIMEMode hIMC leak, and Unicode FileExists); added lightweight Unicode ComCtlsShowOpenFileDialog/OpenFilesDialog/SaveFileDialog so controls and property pages have zero CommonDialog.cls dependency.
+
+  - Split optional CommonDialog callbacks into Builds\CommonDialogBase.bas, moved host-form VisualStyles subclassing to Common\clsVisualStyleFix.cls, and extracted per-control Win32 callbacks into FontComboBase.bas, ListViewBase.bas, TreeViewBase.bas, and VirtualComboBase.bas.
+
+  - Created TestBench\TestBench.vbp to verify all controls against the 5-file core (OLEGuids.tlb, IWinSubclass.cls, modSubclass.bas, VTableHandle.bas, ComCtlsBase.bas).
+
+- Control upgrades & bug fixes:
+
+  - (SysInfo, LabelW, Animation, HotKey, FrameW, Pager, ImageList): Migrated to IWinSubclass, fixed DEV_BROADCAST_* bounds, LabelW Alignment PropertyChanged & double border inset, Animation/HotKey/ImageList handle/GDI leaks, FrameW pixel-to-twips mouse scaling, Pager buddy pointer lifecycle across ReCreatePager, and decoupled PPImageListImages from CommonDialog.cls.
+
+  - (CommandLink, ProgressBar, CommandButtonW, CheckBoxW, OptionButtonW): Restored standard VB_UserMemId DispIDs, enabled Unicode Caption persistence, fixed OptionButtonW ODA_FOCUS And ODS_FOCUS check, SplitButtonGlyph GDI leak, and relative Min/Max ITaskBarList3 progress math.
+
+  - (UpDown, IPAddress, SpinBox, TextBoxW, LinkLabel): Propagated modified BeforeChange Delta back to NMUPDOWN, scaled IPAddress mouse events to twips, fixed SpinBox WM_SETFONT & ValidateText formatting, fixed TextBoxW NET_ADDRESS_INFO_* IPv4/IPv6/DNS ValidateNetAddress & empty PasswordChar (""), and fixed LinkLabel HFONT leak & TTN_GETDISPINFO >= 80-char buffer lifetime.
+
+  - (MCIWnd, Slider, MonthView, DTPicker): Renamed MCIWnd.StartPositon -> StartPosition and decoupled from CommonDialog.cls; fixed Slider ClearSel/tooltip buffer lifetime; restored MonthView BackColor/ForeColor DispIDs, fixed MaxDate clamp & MCN_GETDAYSTATE buffer lifetime; fixed DTPicker CalendarFont GDI leak & persistence, MaxDate clamp, Space-key CheckBox = False crash, and Null DayCount crash.
+
+  - (ListBoxW, ComboBoxW, VirtualCombo, FontCombo): Restored ListBoxW DispIDs & sorted recreate state preservation, fixed DragDetect 32-bit params & MaxLength = 0 unlimited CB_LIMITTEXT, fixed VirtualComboBase WCEX.cbSize & LB_GETTEXT NUL terminator, and fixed FontCombo desktop DC leak, RestoreRecent, and EnumFontFunction deduplication.
+
+  - (ImageCombo, TabStrip): Changed ImcComboItem.SelImage to Variant matching Image, fixed CBEM_SETEXTENDEDSTYLE constant, added writable TbsTab.Key + atomic TbsTabs.Add/Remove/Clear, fixed TabStrip Style PropertyBag default, ReCreateTabStrip restore order, and comctl32 WM_NOTIFY/WM_DRAWITEM/WM_STYLECHANGED null lParam guards.

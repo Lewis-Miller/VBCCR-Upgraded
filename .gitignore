@@ -1,0 +1,10 @@
+_Backups/
+docs/
+*.vbw
+*.exe
+*.log
+*.tmp
+*.obj
+*.lib
+*.exp
+*.oca

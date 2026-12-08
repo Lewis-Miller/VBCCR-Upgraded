@@ -1,0 +1,494 @@
+VERSION 5.00
+Begin VB.PropertyPage PPScrollBarGeneral 
+   Caption         =   "General"
+   ClientHeight    =   3450
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   5925
+   LockControls    =   -1  'True
+   PaletteMode     =   0  'Halftone
+   ScaleHeight     =   3450
+   ScaleWidth      =   5925
+   Begin VB.CheckBox CheckDisableNoScroll 
+      Caption         =   "DisableNoScroll"
+      Height          =   285
+      Left            =   3000
+      TabIndex        =   15
+      Top             =   2400
+      Width           =   1980
+   End
+   Begin VB.CheckBox CheckMouseWheel 
+      Caption         =   "MouseWheel"
+      Height          =   285
+      Left            =   3480
+      TabIndex        =   2
+      Top             =   120
+      Width           =   1620
+   End
+   Begin VB.CheckBox CheckLiveScroll 
+      Caption         =   "LiveScroll"
+      Height          =   285
+      Left            =   3000
+      TabIndex        =   14
+      Top             =   2040
+      Width           =   1620
+   End
+   Begin VB.ComboBox ComboOrientation 
+      Height          =   315
+      Left            =   4320
+      Style           =   2  'Dropdown List
+      TabIndex        =   13
+      Top             =   1560
+      Width           =   1380
+   End
+   Begin VB.TextBox TextPage 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   11
+      Top             =   1200
+      Width           =   1380
+   End
+   Begin VB.TextBox TextLargeChange 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   9
+      Top             =   840
+      Width           =   1380
+   End
+   Begin VB.TextBox TextSmallChange 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   7
+      Top             =   480
+      Width           =   1380
+   End
+   Begin VB.TextBox TextValue 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   6
+      Top             =   1200
+      Width           =   1380
+   End
+   Begin VB.TextBox TextMax 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   5
+      Top             =   840
+      Width           =   1380
+   End
+   Begin VB.TextBox TextMin 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   4
+      Top             =   480
+      Width           =   1380
+   End
+   Begin VB.CheckBox CheckVisualStyles 
+      Caption         =   "VisualStyles"
+      Height          =   285
+      Left            =   1800
+      TabIndex        =   1
+      Top             =   120
+      Width           =   1620
+   End
+   Begin VB.CheckBox CheckEnabled 
+      Caption         =   "Enabled"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   0
+      Top             =   120
+      Width           =   1620
+   End
+   Begin VB.Label LabelOrientation 
+      Caption         =   "Orientation:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   12
+      Top             =   1605
+      Width           =   1260
+   End
+   Begin VB.Label LabelPage 
+      Caption         =   "Page:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   10
+      Top             =   1245
+      Width           =   1260
+   End
+   Begin VB.Label LabelLargeChange 
+      Caption         =   "LargeChange:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   8
+      Top             =   885
+      Width           =   1260
+   End
+   Begin VB.Label LabelSmallChange 
+      Caption         =   "SmallChange:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   3
+      Top             =   525
+      Width           =   1260
+   End
+   Begin VB.Label LabelValue 
+      Caption         =   "Value:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   18
+      Top             =   1245
+      Width           =   1260
+   End
+   Begin VB.Label LabelMax 
+      Caption         =   "Max:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   17
+      Top             =   885
+      Width           =   1260
+   End
+   Begin VB.Label LabelMin 
+      Caption         =   "Min:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   16
+      Top             =   525
+      Width           =   1260
+   End
+End
+Attribute VB_Name = "PPScrollBarGeneral"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+Option Explicit
+Private FreezeChanged As Boolean
+
+Private Sub PropertyPage_Initialize()
+Call ComCtlsShowAllUIStates(PropertyPage.hWnd)
+With ComboOrientation
+    .AddItem "0 - Horizontal"
+    .ItemData(.NewIndex) = 0
+    .AddItem "1 - Vertical"
+    .ItemData(.NewIndex) = 1
+End With
+End Sub
+
+Private Function TryParseLong(ByVal TextVal As String, ByRef OutVal As Long) As Boolean
+Dim Trimmed As String
+Trimmed = Trim$(TextVal)
+If Not IsNumeric(Trimmed) Then Exit Function
+If InStr(Trimmed, ".") > 0 Or InStr(Trimmed, ",") > 0 Then Exit Function
+On Error Resume Next
+OutVal = CLng(Trimmed)
+If Err.Number = 0 Then
+    TryParseLong = CBool(CDbl(Trimmed) = CDbl(OutVal))
+End If
+On Error GoTo 0
+End Function
+
+Private Sub PropertyPage_ApplyChanges()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+On Error Resume Next
+PropertyPage.ValidateControls
+If Err.Number = 380 Then Exit Sub
+On Error GoTo 0
+Dim LngMin As Long, LngMax As Long, LngValue As Long
+Dim LngSmall As Long, LngLarge As Long, LngPage As Long
+If Not TryParseLong(TextMin.Text, LngMin) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseLong(TextMax.Text, LngMax) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If LngMin > LngMax Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseLong(TextValue.Text, LngValue) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseLong(TextSmallChange.Text, LngSmall) Or LngSmall < 1 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseLong(TextLargeChange.Text, LngLarge) Or LngLarge < 1 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseLong(TextPage.Text, LngPage) Or LngPage < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+Dim Ctrl As Object
+For Each Ctrl In PropertyPage.SelectedControls
+    With Ctrl
+        .Enabled = CBool(CheckEnabled.Value = vbChecked)
+        .VisualStyles = CBool(CheckVisualStyles.Value = vbChecked)
+        .MouseWheel = CBool(CheckMouseWheel.Value = vbChecked)
+        .LiveScroll = CBool(CheckLiveScroll.Value = vbChecked)
+        .DisableNoScroll = CBool(CheckDisableNoScroll.Value = vbChecked)
+        If ComboOrientation.ListIndex > -1 Then
+            .Orientation = ComboOrientation.ItemData(ComboOrientation.ListIndex)
+        End If
+        .SetRange LngMin, LngMax, LngPage
+        .SmallChange = LngSmall
+        .LargeChange = LngLarge
+        .Value = LngValue
+    End With
+Next Ctrl
+Call PropertyPage_SelectionChanged
+End Sub
+
+Private Sub PropertyPage_SelectionChanged()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+FreezeChanged = True
+With PropertyPage.SelectedControls(0)
+    CheckEnabled.Value = IIf(.Enabled = True, vbChecked, vbUnchecked)
+    CheckVisualStyles.Value = IIf(.VisualStyles = True, vbChecked, vbUnchecked)
+    CheckMouseWheel.Value = IIf(.MouseWheel = True, vbChecked, vbUnchecked)
+    CheckLiveScroll.Value = IIf(.LiveScroll = True, vbChecked, vbUnchecked)
+    CheckDisableNoScroll.Value = IIf(.DisableNoScroll = True, vbChecked, vbUnchecked)
+    Dim i As Long
+    For i = 0 To ComboOrientation.ListCount - 1
+        If ComboOrientation.ItemData(i) = .Orientation Then
+            ComboOrientation.ListIndex = i
+            Exit For
+        End If
+    Next i
+    TextMin.Text = CStr(.Min)
+    TextMax.Text = CStr(.Max)
+    TextValue.Text = CStr(.Value)
+    TextSmallChange.Text = CStr(.SmallChange)
+    TextLargeChange.Text = CStr(.LargeChange)
+    TextPage.Text = CStr(.Page)
+End With
+FreezeChanged = False
+PropertyPage.Changed = False
+End Sub
+
+Private Sub CheckEnabled_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckVisualStyles_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckMouseWheel_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckLiveScroll_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckDisableNoScroll_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub ComboOrientation_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextMin_GotFocus()
+If Not TextMin.SelStart = 0 Then Exit Sub
+TextMin.SelLength = Len(TextMin.Text)
+End Sub
+
+Private Sub TextMin_LostFocus()
+TextMin.SelStart = 0
+End Sub
+
+Private Sub TextMin_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextMin_Validate(Cancel As Boolean)
+Dim LngValue As Long
+If Not TryParseLong(TextMin.Text, LngValue) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If PropertyPage.SelectedControls.Count > 0 Then
+        FreezeChanged = True
+        TextMin.Text = CStr(PropertyPage.SelectedControls(0).Min)
+        FreezeChanged = False
+    End If
+    Cancel = True
+Else
+    FreezeChanged = True
+    TextMin.Text = CStr(LngValue)
+    FreezeChanged = False
+End If
+End Sub
+
+Private Sub TextMax_GotFocus()
+If Not TextMax.SelStart = 0 Then Exit Sub
+TextMax.SelLength = Len(TextMax.Text)
+End Sub
+
+Private Sub TextMax_LostFocus()
+TextMax.SelStart = 0
+End Sub
+
+Private Sub TextMax_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextMax_Validate(Cancel As Boolean)
+Dim LngValue As Long
+If Not TryParseLong(TextMax.Text, LngValue) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If PropertyPage.SelectedControls.Count > 0 Then
+        FreezeChanged = True
+        TextMax.Text = CStr(PropertyPage.SelectedControls(0).Max)
+        FreezeChanged = False
+    End If
+    Cancel = True
+Else
+    FreezeChanged = True
+    TextMax.Text = CStr(LngValue)
+    FreezeChanged = False
+End If
+End Sub
+
+Private Sub TextValue_GotFocus()
+If Not TextValue.SelStart = 0 Then Exit Sub
+TextValue.SelLength = Len(TextValue.Text)
+End Sub
+
+Private Sub TextValue_LostFocus()
+TextValue.SelStart = 0
+End Sub
+
+Private Sub TextValue_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextValue_Validate(Cancel As Boolean)
+Dim LngValue As Long
+If Not TryParseLong(TextValue.Text, LngValue) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If PropertyPage.SelectedControls.Count > 0 Then
+        FreezeChanged = True
+        TextValue.Text = CStr(PropertyPage.SelectedControls(0).Value)
+        FreezeChanged = False
+    End If
+    Cancel = True
+Else
+    FreezeChanged = True
+    TextValue.Text = CStr(LngValue)
+    FreezeChanged = False
+End If
+End Sub
+
+Private Sub TextSmallChange_GotFocus()
+If Not TextSmallChange.SelStart = 0 Then Exit Sub
+TextSmallChange.SelLength = Len(TextSmallChange.Text)
+End Sub
+
+Private Sub TextSmallChange_LostFocus()
+TextSmallChange.SelStart = 0
+End Sub
+
+Private Sub TextSmallChange_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextSmallChange_Validate(Cancel As Boolean)
+Dim LngValue As Long
+If Not TryParseLong(TextSmallChange.Text, LngValue) Or LngValue < 1 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If PropertyPage.SelectedControls.Count > 0 Then
+        FreezeChanged = True
+        TextSmallChange.Text = CStr(PropertyPage.SelectedControls(0).SmallChange)
+        FreezeChanged = False
+    End If
+    Cancel = True
+Else
+    FreezeChanged = True
+    TextSmallChange.Text = CStr(LngValue)
+    FreezeChanged = False
+End If
+End Sub
+
+Private Sub TextLargeChange_GotFocus()
+If Not TextLargeChange.SelStart = 0 Then Exit Sub
+TextLargeChange.SelLength = Len(TextLargeChange.Text)
+End Sub
+
+Private Sub TextLargeChange_LostFocus()
+TextLargeChange.SelStart = 0
+End Sub
+
+Private Sub TextLargeChange_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextLargeChange_Validate(Cancel As Boolean)
+Dim LngValue As Long
+If Not TryParseLong(TextLargeChange.Text, LngValue) Or LngValue < 1 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If PropertyPage.SelectedControls.Count > 0 Then
+        FreezeChanged = True
+        TextLargeChange.Text = CStr(PropertyPage.SelectedControls(0).LargeChange)
+        FreezeChanged = False
+    End If
+    Cancel = True
+Else
+    FreezeChanged = True
+    TextLargeChange.Text = CStr(LngValue)
+    FreezeChanged = False
+End If
+End Sub
+
+Private Sub TextPage_GotFocus()
+If Not TextPage.SelStart = 0 Then Exit Sub
+TextPage.SelLength = Len(TextPage.Text)
+End Sub
+
+Private Sub TextPage_LostFocus()
+TextPage.SelStart = 0
+End Sub
+
+Private Sub TextPage_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextPage_Validate(Cancel As Boolean)
+Dim LngValue As Long
+If Not TryParseLong(TextPage.Text, LngValue) Or LngValue < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If PropertyPage.SelectedControls.Count > 0 Then
+        FreezeChanged = True
+        TextPage.Text = CStr(PropertyPage.SelectedControls(0).Page)
+        FreezeChanged = False
+    End If
+    Cancel = True
+Else
+    FreezeChanged = True
+    TextPage.Text = CStr(LngValue)
+    FreezeChanged = False
+End If
+End Sub

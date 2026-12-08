@@ -1,0 +1,218 @@
+VERSION 5.00
+Begin VB.PropertyPage PPListViewImageLists 
+   Caption         =   "Image Lists"
+   ClientHeight    =   7425
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   6450
+   LockControls    =   -1  'True
+   PaletteMode     =   0  'Halftone
+   ScaleHeight     =   7425
+   ScaleWidth      =   6450
+   Begin VB.Frame FrameIconImageLists 
+      Caption         =   "Icon Image Lists"
+      Height          =   2055
+      Left            =   120
+      TabIndex        =   0
+      Top             =   120
+      Width           =   4455
+      Begin VB.ComboBox ComboGroup 
+         Height          =   315
+         Left            =   1920
+         Style           =   2  'Dropdown List
+         TabIndex        =   8
+         Top             =   1440
+         Width           =   2235
+      End
+      Begin VB.ComboBox ComboColumnHeader 
+         Height          =   315
+         Left            =   1920
+         Style           =   2  'Dropdown List
+         TabIndex        =   6
+         Top             =   1080
+         Width           =   2235
+      End
+      Begin VB.ComboBox ComboSmall 
+         Height          =   315
+         Left            =   1920
+         Style           =   2  'Dropdown List
+         TabIndex        =   4
+         Top             =   720
+         Width           =   2235
+      End
+      Begin VB.ComboBox ComboNormal 
+         Height          =   315
+         Left            =   1920
+         Style           =   2  'Dropdown List
+         TabIndex        =   2
+         Top             =   360
+         Width           =   2235
+      End
+      Begin VB.Label LabelGroup 
+         Caption         =   "&Group:"
+         Height          =   240
+         Left            =   240
+         TabIndex        =   7
+         Top             =   1440
+         Width           =   1620
+      End
+      Begin VB.Label LabelColumnHeader 
+         Caption         =   "&Column Header:"
+         Height          =   240
+         Left            =   240
+         TabIndex        =   5
+         Top             =   1080
+         Width           =   1620
+      End
+      Begin VB.Label LabelSmall 
+         Caption         =   "&Small:"
+         Height          =   240
+         Left            =   240
+         TabIndex        =   3
+         Top             =   720
+         Width           =   1620
+      End
+      Begin VB.Label LabelNormal 
+         Caption         =   "&Normal:"
+         Height          =   240
+         Left            =   240
+         TabIndex        =   1
+         Top             =   360
+         Width           =   1620
+      End
+   End
+End
+Attribute VB_Name = "PPListViewImageLists"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+Option Explicit
+Private FreezeChanged As Boolean
+
+Private Function ResolveImageListName(ByRef Value As Variant) As String
+If IsObject(Value) Then
+    If Not Value Is Nothing Then ResolveImageListName = ProperControlName(Value)
+ElseIf VarType(Value) = vbString Then
+    ResolveImageListName = Value
+End If
+If ResolveImageListName = vbNullString Then ResolveImageListName = "(None)"
+End Function
+
+Private Sub PropertyPage_Initialize()
+Call ComCtlsShowAllUIStates(PropertyPage.hWnd)
+FreezeChanged = True
+With ComboNormal
+.AddItem "(None)"
+.ListIndex = 0
+End With
+With ComboSmall
+.AddItem "(None)"
+.ListIndex = 0
+End With
+With ComboColumnHeader
+.AddItem "(None)"
+.ListIndex = 0
+End With
+With ComboGroup
+.AddItem "(None)"
+.ListIndex = 0
+End With
+FreezeChanged = False
+End Sub
+
+Private Sub PropertyPage_ApplyChanges()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+Dim ControlEnum As Object
+For Each ControlEnum In PropertyPage.SelectedControls
+With ControlEnum
+If ComboNormal.ListIndex > -1 Then .Icons = ComboNormal.List(ComboNormal.ListIndex)
+If ComboSmall.ListIndex > -1 Then .SmallIcons = ComboSmall.List(ComboSmall.ListIndex)
+If ComboColumnHeader.ListIndex > -1 Then .ColumnHeaderIcons = ComboColumnHeader.List(ComboColumnHeader.ListIndex)
+If ComboGroup.ListIndex > -1 Then .GroupIcons = ComboGroup.List(ComboGroup.ListIndex)
+End With
+Next ControlEnum
+Call PropertyPage_SelectionChanged
+End Sub
+
+Private Sub PropertyPage_SelectionChanged()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+Dim i As Long, ControlName As String, ImageListName As String
+FreezeChanged = True
+ComboNormal.Clear
+ComboNormal.AddItem "(None)"
+ComboNormal.ListIndex = 0
+ComboSmall.Clear
+ComboSmall.AddItem "(None)"
+ComboSmall.ListIndex = 0
+ComboColumnHeader.Clear
+ComboColumnHeader.AddItem "(None)"
+ComboColumnHeader.ListIndex = 0
+ComboGroup.Clear
+ComboGroup.AddItem "(None)"
+ComboGroup.ListIndex = 0
+With PropertyPage.SelectedControls(0)
+Dim ControlEnum As Object
+For Each ControlEnum In .ControlsEnum
+    If TypeName(ControlEnum) = "ImageList" Then
+        ControlName = ProperControlName(ControlEnum)
+        If Not ControlName = vbNullString Then
+            ComboNormal.AddItem ControlName
+            ComboSmall.AddItem ControlName
+            ComboColumnHeader.AddItem ControlName
+            ComboGroup.AddItem ControlName
+        End If
+    End If
+Next ControlEnum
+ImageListName = ResolveImageListName(.Icons)
+For i = 0 To ComboNormal.ListCount - 1
+    If ComboNormal.List(i) = ImageListName Then
+        ComboNormal.ListIndex = i
+        Exit For
+    End If
+Next i
+ImageListName = ResolveImageListName(.SmallIcons)
+For i = 0 To ComboSmall.ListCount - 1
+    If ComboSmall.List(i) = ImageListName Then
+        ComboSmall.ListIndex = i
+        Exit For
+    End If
+Next i
+ImageListName = ResolveImageListName(.ColumnHeaderIcons)
+For i = 0 To ComboColumnHeader.ListCount - 1
+    If ComboColumnHeader.List(i) = ImageListName Then
+        ComboColumnHeader.ListIndex = i
+        Exit For
+    End If
+Next i
+ImageListName = ResolveImageListName(.GroupIcons)
+For i = 0 To ComboGroup.ListCount - 1
+    If ComboGroup.List(i) = ImageListName Then
+        ComboGroup.ListIndex = i
+        Exit For
+    End If
+Next i
+End With
+FreezeChanged = False
+PropertyPage.Changed = False
+End Sub
+
+Private Sub ComboNormal_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub ComboSmall_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub ComboColumnHeader_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub ComboGroup_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub

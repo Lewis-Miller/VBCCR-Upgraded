@@ -1,0 +1,361 @@
+VERSION 5.00
+Begin VB.PropertyPage PPGDIPictureBoxGeneral 
+   Caption         =   "General"
+   ClientHeight    =   3480
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   5805
+   LockControls    =   -1  'True
+   PaletteMode     =   0  'Halftone
+   ScaleHeight     =   3480
+   ScaleWidth      =   5805
+   Begin VB.CheckBox CheckEnabled 
+      Caption         =   "Enabled"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   0
+      Top             =   120
+      Width           =   1560
+   End
+   Begin VB.CheckBox CheckVisualStyles 
+      Caption         =   "VisualStyles"
+      Height          =   285
+      Left            =   1800
+      TabIndex        =   1
+      Top             =   120
+      Width           =   1560
+   End
+   Begin VB.CheckBox CheckTransparent 
+      Caption         =   "Transparent"
+      Height          =   285
+      Left            =   3480
+      TabIndex        =   2
+      Top             =   120
+      Width           =   1980
+   End
+   Begin VB.ComboBox ComboScaleMode 
+      Height          =   315
+      Left            =   1440
+      Style           =   2  'Dropdown List
+      TabIndex        =   4
+      Top             =   540
+      Width           =   1680
+   End
+   Begin VB.ComboBox ComboBorderStyle 
+      Height          =   315
+      Left            =   4200
+      Style           =   2  'Dropdown List
+      TabIndex        =   6
+      Top             =   540
+      Width           =   1440
+   End
+   Begin VB.ComboBox ComboInterpolation 
+      Height          =   315
+      Left            =   1440
+      Style           =   2  'Dropdown List
+      TabIndex        =   8
+      Top             =   960
+      Width           =   4200
+   End
+   Begin VB.TextBox TextOpacity 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   10
+      Top             =   1380
+      Width           =   1440
+   End
+   Begin VB.TextBox TextRotationDegrees 
+      Height          =   315
+      Left            =   4200
+      TabIndex        =   12
+      Top             =   1380
+      Width           =   1440
+   End
+   Begin VB.CheckBox CheckAutoSize 
+      Caption         =   "AutoSize"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   13
+      Top             =   1920
+      Width           =   1560
+   End
+   Begin VB.CheckBox CheckDPIScale 
+      Caption         =   "DPIScale"
+      Height          =   285
+      Left            =   1800
+      TabIndex        =   14
+      Top             =   1920
+      Width           =   1560
+   End
+   Begin VB.CheckBox CheckMouseTrack 
+      Caption         =   "MouseTrack"
+      Height          =   285
+      Left            =   3480
+      TabIndex        =   15
+      Top             =   1920
+      Width           =   1980
+   End
+   Begin VB.Label LabelScaleMode 
+      Caption         =   "ScaleMode:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   3
+      Top             =   585
+      Width           =   1260
+   End
+   Begin VB.Label LabelBorderStyle 
+      Caption         =   "BorderStyle:"
+      Height          =   240
+      Left            =   3240
+      TabIndex        =   5
+      Top             =   585
+      Width           =   960
+   End
+   Begin VB.Label LabelInterpolation 
+      Caption         =   "Interpolation:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   7
+      Top             =   1005
+      Width           =   1260
+   End
+   Begin VB.Label LabelOpacity 
+      Caption         =   "Opacity (0-255):"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   9
+      Top             =   1425
+      Width           =   1260
+   End
+   Begin VB.Label LabelRotationDegrees 
+      Caption         =   "Rotation:"
+      Height          =   240
+      Left            =   3240
+      TabIndex        =   11
+      Top             =   1425
+      Width           =   960
+   End
+End
+Attribute VB_Name = "PPGDIPictureBoxGeneral"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+Option Explicit
+Private FreezeChanged As Boolean
+
+Private Sub PropertyPage_Initialize()
+Call ComCtlsShowAllUIStates(PropertyPage.hWnd)
+With ComboScaleMode
+    .AddItem "0 - ActualSize": .ItemData(.NewIndex) = GdpScaleModeActualSize
+    .AddItem "1 - Fit": .ItemData(.NewIndex) = GdpScaleModeFit
+    .AddItem "2 - Fill": .ItemData(.NewIndex) = GdpScaleModeFill
+    .AddItem "3 - Stretch": .ItemData(.NewIndex) = GdpScaleModeStretch
+    .AddItem "4 - Center": .ItemData(.NewIndex) = GdpScaleModeCenter
+    .AddItem "5 - Tile": .ItemData(.NewIndex) = GdpScaleModeTile
+End With
+With ComboBorderStyle
+    .AddItem "0 - None": .ItemData(.NewIndex) = CCBorderStyleNone
+    .AddItem "1 - Single": .ItemData(.NewIndex) = CCBorderStyleSingle
+    .AddItem "2 - Thin": .ItemData(.NewIndex) = CCBorderStyleThin
+    .AddItem "3 - Sunken": .ItemData(.NewIndex) = CCBorderStyleSunken
+    .AddItem "4 - Raised": .ItemData(.NewIndex) = CCBorderStyleRaised
+End With
+With ComboInterpolation
+    .AddItem "0 - Default": .ItemData(.NewIndex) = GdpInterpolationDefault
+    .AddItem "1 - LowQuality": .ItemData(.NewIndex) = GdpInterpolationLowQuality
+    .AddItem "2 - HighQuality": .ItemData(.NewIndex) = GdpInterpolationHighQuality
+    .AddItem "3 - Bilinear": .ItemData(.NewIndex) = GdpInterpolationBilinear
+    .AddItem "4 - Bicubic": .ItemData(.NewIndex) = GdpInterpolationBicubic
+    .AddItem "5 - NearestNeighbor": .ItemData(.NewIndex) = GdpInterpolationNearestNeighbor
+    .AddItem "6 - HighQualityBilinear": .ItemData(.NewIndex) = GdpInterpolationHighQualityBilinear
+    .AddItem "7 - HighQualityBicubic": .ItemData(.NewIndex) = GdpInterpolationHighQualityBicubic
+End With
+End Sub
+
+Private Function TryParseLong(ByVal TextVal As String, ByRef OutVal As Long) As Boolean
+Dim Trimmed As String
+Trimmed = Trim$(TextVal)
+If Not IsNumeric(Trimmed) Then Exit Function
+If InStr(Trimmed, ".") > 0 Or InStr(Trimmed, ",") > 0 Then Exit Function
+On Error Resume Next
+OutVal = CLng(Trimmed)
+If Err.Number = 0 Then
+    TryParseLong = CBool(CDbl(Trimmed) = CDbl(OutVal))
+End If
+On Error GoTo 0
+End Function
+
+Private Function TryParseSingle(ByVal TextVal As String, ByRef OutVal As Single) As Boolean
+If Not IsNumeric(TextVal) Then Exit Function
+On Error Resume Next
+OutVal = CSng(TextVal)
+TryParseSingle = CBool(Err.Number = 0)
+On Error GoTo 0
+End Function
+
+Private Sub MarkChanged()
+If FreezeChanged = False Then PropertyPage.Changed = True
+End Sub
+
+Private Sub PropertyPage_ApplyChanges()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+On Error Resume Next
+PropertyPage.ValidateControls
+If Err.Number = 380 Then Exit Sub
+On Error GoTo 0
+
+Dim OpVal As Long, RotVal As Single
+If Not TryParseLong(TextOpacity.Text, OpVal) Or OpVal < 0 Or OpVal > 255 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+If Not TryParseSingle(TextRotationDegrees.Text, RotVal) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Call PropertyPage_SelectionChanged
+    Exit Sub
+End If
+
+Dim SMVal As Long, BSVal As Long, IPVal As Long
+If ComboScaleMode.ListIndex > -1 Then SMVal = ComboScaleMode.ItemData(ComboScaleMode.ListIndex) Else SMVal = GdpScaleModeFit
+If ComboBorderStyle.ListIndex > -1 Then BSVal = ComboBorderStyle.ItemData(ComboBorderStyle.ListIndex) Else BSVal = CCBorderStyleNone
+If ComboInterpolation.ListIndex > -1 Then IPVal = ComboInterpolation.ItemData(ComboInterpolation.ListIndex) Else IPVal = GdpInterpolationHighQualityBicubic
+
+Dim Obj As Object
+For Each Obj In PropertyPage.SelectedControls
+    With Obj
+        .Enabled = CBool(CheckEnabled.Value = vbChecked)
+        .VisualStyles = CBool(CheckVisualStyles.Value = vbChecked)
+        .Transparent = CBool(CheckTransparent.Value = vbChecked)
+        .AutoSize = CBool(CheckAutoSize.Value = vbChecked)
+        .DPIScale = CBool(CheckDPIScale.Value = vbChecked)
+        .MouseTrack = CBool(CheckMouseTrack.Value = vbChecked)
+        .ScaleMode = SMVal
+        .BorderStyle = BSVal
+        .Interpolation = IPVal
+        .Opacity = CByte(OpVal)
+        .RotationDegrees = RotVal
+    End With
+Next Obj
+Call PropertyPage_SelectionChanged
+End Sub
+
+Private Sub PropertyPage_SelectionChanged()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+Dim i As Long
+FreezeChanged = True
+With PropertyPage.SelectedControls(0)
+    CheckEnabled.Value = IIf(.Enabled = True, vbChecked, vbUnchecked)
+    CheckVisualStyles.Value = IIf(.VisualStyles = True, vbChecked, vbUnchecked)
+    CheckTransparent.Value = IIf(.Transparent = True, vbChecked, vbUnchecked)
+    CheckAutoSize.Value = IIf(.AutoSize = True, vbChecked, vbUnchecked)
+    CheckDPIScale.Value = IIf(.DPIScale = True, vbChecked, vbUnchecked)
+    CheckMouseTrack.Value = IIf(.MouseTrack = True, vbChecked, vbUnchecked)
+    For i = 0 To ComboScaleMode.ListCount - 1
+        If ComboScaleMode.ItemData(i) = .ScaleMode Then
+            ComboScaleMode.ListIndex = i
+            Exit For
+        End If
+    Next i
+    For i = 0 To ComboBorderStyle.ListCount - 1
+        If ComboBorderStyle.ItemData(i) = .BorderStyle Then
+            ComboBorderStyle.ListIndex = i
+            Exit For
+        End If
+    Next i
+    For i = 0 To ComboInterpolation.ListCount - 1
+        If ComboInterpolation.ItemData(i) = .Interpolation Then
+            ComboInterpolation.ListIndex = i
+            Exit For
+        End If
+    Next i
+    TextOpacity.Text = CStr(.Opacity)
+    TextRotationDegrees.Text = CStr(.RotationDegrees)
+End With
+FreezeChanged = False
+PropertyPage.Changed = False
+End Sub
+
+Private Sub CheckEnabled_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckVisualStyles_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckTransparent_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckAutoSize_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckDPIScale_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckMouseTrack_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboScaleMode_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboBorderStyle_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboInterpolation_Click()
+Call MarkChanged
+End Sub
+
+Private Sub TextOpacity_GotFocus()
+If Not TextOpacity.SelStart = 0 Then Exit Sub
+TextOpacity.SelLength = Len(TextOpacity.Text)
+End Sub
+
+Private Sub TextOpacity_LostFocus()
+TextOpacity.SelStart = 0
+End Sub
+
+Private Sub TextOpacity_Change()
+If FreezeChanged = True Then Exit Sub
+Call MarkChanged
+End Sub
+
+Private Sub TextOpacity_Validate(Cancel As Boolean)
+Dim ValLng As Long
+If Not TryParseLong(TextOpacity.Text, ValLng) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+ElseIf ValLng < 0 Or ValLng > 255 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+End If
+End Sub
+
+Private Sub TextRotationDegrees_GotFocus()
+If Not TextRotationDegrees.SelStart = 0 Then Exit Sub
+TextRotationDegrees.SelLength = Len(TextRotationDegrees.Text)
+End Sub
+
+Private Sub TextRotationDegrees_LostFocus()
+TextRotationDegrees.SelStart = 0
+End Sub
+
+Private Sub TextRotationDegrees_Change()
+If FreezeChanged = True Then Exit Sub
+Call MarkChanged
+End Sub
+
+Private Sub TextRotationDegrees_Validate(Cancel As Boolean)
+Dim ValSng As Single
+If Not TryParseSingle(TextRotationDegrees.Text, ValSng) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+End If
+End Sub

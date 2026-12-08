@@ -1,0 +1,595 @@
+VERSION 5.00
+Begin VB.PropertyPage PPScrollViewportGeneral 
+   Caption         =   "General"
+   ClientHeight    =   4200
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   5925
+   LockControls    =   -1  'True
+   PaletteMode     =   0  'Halftone
+   ScaleHeight     =   4200
+   ScaleWidth      =   5925
+   Begin VB.CheckBox CheckEnabled 
+      Caption         =   "Enabled"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   0
+      Top             =   120
+      Width           =   1560
+   End
+   Begin VB.CheckBox CheckVisualStyles 
+      Caption         =   "VisualStyles"
+      Height          =   285
+      Left            =   1800
+      TabIndex        =   1
+      Top             =   120
+      Width           =   1560
+   End
+   Begin VB.CheckBox CheckAutoSizeContent 
+      Caption         =   "AutoSizeContent"
+      Height          =   285
+      Left            =   3480
+      TabIndex        =   2
+      Top             =   120
+      Width           =   1980
+   End
+   Begin VB.ComboBox ComboScrollBars 
+      Height          =   315
+      Left            =   1440
+      Style           =   2  'Dropdown List
+      TabIndex        =   4
+      Top             =   480
+      Width           =   1440
+   End
+   Begin VB.ComboBox ComboBorderStyle 
+      Height          =   315
+      Left            =   4320
+      Style           =   2  'Dropdown List
+      TabIndex        =   6
+      Top             =   480
+      Width           =   1440
+   End
+   Begin VB.TextBox TextVirtualWidth 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   8
+      Top             =   840
+      Width           =   1440
+   End
+   Begin VB.TextBox TextVirtualHeight 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   10
+      Top             =   840
+      Width           =   1440
+   End
+   Begin VB.TextBox TextSmallChangeX 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   12
+      Top             =   1200
+      Width           =   1440
+   End
+   Begin VB.TextBox TextSmallChangeY 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   14
+      Top             =   1200
+      Width           =   1440
+   End
+   Begin VB.TextBox TextLargeChangeX 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   16
+      Top             =   1560
+      Width           =   1440
+   End
+   Begin VB.TextBox TextLargeChangeY 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   18
+      Top             =   1560
+      Width           =   1440
+   End
+   Begin VB.TextBox TextPaddingLeft 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   20
+      Top             =   1920
+      Width           =   1440
+   End
+   Begin VB.TextBox TextPaddingTop 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   22
+      Top             =   1920
+      Width           =   1440
+   End
+   Begin VB.TextBox TextPaddingRight 
+      Height          =   315
+      Left            =   1440
+      TabIndex        =   24
+      Top             =   2280
+      Width           =   1440
+   End
+   Begin VB.TextBox TextPaddingBottom 
+      Height          =   315
+      Left            =   4320
+      TabIndex        =   26
+      Top             =   2280
+      Width           =   1440
+   End
+   Begin VB.CheckBox CheckLiveScroll 
+      Caption         =   "LiveScroll"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   27
+      Top             =   2760
+      Width           =   1620
+   End
+   Begin VB.CheckBox CheckMouseWheel 
+      Caption         =   "MouseWheel"
+      Height          =   285
+      Left            =   1800
+      TabIndex        =   28
+      Top             =   2760
+      Width           =   1620
+   End
+   Begin VB.CheckBox CheckDisableNoScroll 
+      Caption         =   "DisableNoScroll"
+      Height          =   285
+      Left            =   3480
+      TabIndex        =   29
+      Top             =   2760
+      Width           =   1980
+   End
+   Begin VB.CheckBox CheckAutoScrollIntoView 
+      Caption         =   "AutoScrollIntoView"
+      Height          =   285
+      Left            =   120
+      TabIndex        =   30
+      Top             =   3120
+      Width           =   2160
+   End
+   Begin VB.CheckBox CheckKeyboardScroll 
+      Caption         =   "KeyboardScroll"
+      Height          =   285
+      Left            =   2400
+      TabIndex        =   31
+      Top             =   3120
+      Width           =   1980
+   End
+   Begin VB.Label LabelScrollBars 
+      Caption         =   "ScrollBars:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   3
+      Top             =   525
+      Width           =   1260
+   End
+   Begin VB.Label LabelBorderStyle 
+      Caption         =   "BorderStyle:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   5
+      Top             =   525
+      Width           =   1260
+   End
+   Begin VB.Label LabelVirtualWidth 
+      Caption         =   "VirtualWidth:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   7
+      Top             =   885
+      Width           =   1260
+   End
+   Begin VB.Label LabelVirtualHeight 
+      Caption         =   "VirtualHeight:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   9
+      Top             =   885
+      Width           =   1260
+   End
+   Begin VB.Label LabelSmallChangeX 
+      Caption         =   "SmallChangeX:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   11
+      Top             =   1245
+      Width           =   1260
+   End
+   Begin VB.Label LabelSmallChangeY 
+      Caption         =   "SmallChangeY:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   13
+      Top             =   1245
+      Width           =   1260
+   End
+   Begin VB.Label LabelLargeChangeX 
+      Caption         =   "LargeChangeX:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   15
+      Top             =   1605
+      Width           =   1260
+   End
+   Begin VB.Label LabelLargeChangeY 
+      Caption         =   "LargeChangeY:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   17
+      Top             =   1605
+      Width           =   1260
+   End
+   Begin VB.Label LabelPaddingLeft 
+      Caption         =   "PaddingLeft:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   19
+      Top             =   1965
+      Width           =   1260
+   End
+   Begin VB.Label LabelPaddingTop 
+      Caption         =   "PaddingTop:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   21
+      Top             =   1965
+      Width           =   1260
+   End
+   Begin VB.Label LabelPaddingRight 
+      Caption         =   "PaddingRight:"
+      Height          =   240
+      Left            =   120
+      TabIndex        =   23
+      Top             =   2325
+      Width           =   1260
+   End
+   Begin VB.Label LabelPaddingBottom 
+      Caption         =   "PaddingBottom:"
+      Height          =   240
+      Left            =   3000
+      TabIndex        =   25
+      Top             =   2325
+      Width           =   1260
+   End
+End
+Attribute VB_Name = "PPScrollViewportGeneral"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+Option Explicit
+Private FreezeChanged As Boolean
+
+Private Sub PropertyPage_Initialize()
+Call ComCtlsShowAllUIStates(PropertyPage.hWnd)
+With ComboScrollBars
+    .AddItem "0 - None": .ItemData(.NewIndex) = 0
+    .AddItem "1 - Horizontal": .ItemData(.NewIndex) = 1
+    .AddItem "2 - Vertical": .ItemData(.NewIndex) = 2
+    .AddItem "3 - Both": .ItemData(.NewIndex) = 3
+    .AddItem "4 - Auto": .ItemData(.NewIndex) = 4
+End With
+With ComboBorderStyle
+    .AddItem "0 - None": .ItemData(.NewIndex) = 0
+    .AddItem "1 - Single": .ItemData(.NewIndex) = 1
+    .AddItem "2 - Thin": .ItemData(.NewIndex) = 2
+    .AddItem "3 - Sunken": .ItemData(.NewIndex) = 3
+    .AddItem "4 - Raised": .ItemData(.NewIndex) = 4
+End With
+End Sub
+
+Private Function TryParseLong(ByVal TextVal As String, ByRef OutVal As Long) As Boolean
+Dim S As String
+S = Trim$(TextVal)
+If Len(S) = 0 Then Exit Function
+Dim StartIdx As Long
+StartIdx = 1
+Dim FirstCh As String
+FirstCh = Left$(S, 1)
+If FirstCh = "-" Or FirstCh = "+" Then
+    If Len(S) = 1 Then Exit Function
+    StartIdx = 2
+End If
+Dim i As Long, Ch As String
+For i = StartIdx To Len(S)
+    Ch = Mid$(S, i, 1)
+    If Ch < "0" Or Ch > "9" Then Exit Function
+Next i
+On Error Resume Next
+OutVal = CLng(S)
+TryParseLong = CBool(Err.Number = 0)
+On Error GoTo 0
+End Function
+
+Private Sub PropertyPage_ApplyChanges()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+On Error Resume Next
+PropertyPage.ValidateControls
+If Err.Number = 380 Then Exit Sub
+On Error GoTo 0
+Dim VW As Long, VH As Long, SX As Long, SY As Long, LX As Long, LY As Long
+Dim PL As Long, PT As Long, PR As Long, PB As Long
+If Not TryParseLong(TextVirtualWidth.Text, VW) Or VW < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextVirtualHeight.Text, VH) Or VH < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextSmallChangeX.Text, SX) Or SX < 1 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextSmallChangeY.Text, SY) Or SY < 1 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextLargeChangeX.Text, LX) Or LX < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextLargeChangeY.Text, LY) Or LY < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextPaddingLeft.Text, PL) Or PL < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextPaddingTop.Text, PT) Or PT < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextPaddingRight.Text, PR) Or PR < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+If Not TryParseLong(TextPaddingBottom.Text, PB) Or PB < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly: Call PropertyPage_SelectionChanged: Exit Sub
+End If
+Dim Ctrl As Object
+For Each Ctrl In PropertyPage.SelectedControls
+    With Ctrl
+        .Enabled = CBool(CheckEnabled.Value = vbChecked)
+        .VisualStyles = CBool(CheckVisualStyles.Value = vbChecked)
+        If ComboScrollBars.ListIndex > -1 Then .ScrollBars = ComboScrollBars.ItemData(ComboScrollBars.ListIndex)
+        If ComboBorderStyle.ListIndex > -1 Then .BorderStyle = ComboBorderStyle.ItemData(ComboBorderStyle.ListIndex)
+        .PaddingLeft = PL
+        .PaddingTop = PT
+        .PaddingRight = PR
+        .PaddingBottom = PB
+        .AutoSizeContent = CBool(CheckAutoSizeContent.Value = vbChecked)
+        If CheckAutoSizeContent.Value <> vbChecked Then
+            .SetVirtualSize VW, VH
+        End If
+        .SmallChangeX = SX
+        .SmallChangeY = SY
+        .LargeChangeX = LX
+        .LargeChangeY = LY
+        .LiveScroll = CBool(CheckLiveScroll.Value = vbChecked)
+        .MouseWheel = CBool(CheckMouseWheel.Value = vbChecked)
+        .DisableNoScroll = CBool(CheckDisableNoScroll.Value = vbChecked)
+        .AutoScrollIntoView = CBool(CheckAutoScrollIntoView.Value = vbChecked)
+        .KeyboardScroll = CBool(CheckKeyboardScroll.Value = vbChecked)
+    End With
+Next Ctrl
+Call PropertyPage_SelectionChanged
+End Sub
+
+Private Sub PropertyPage_SelectionChanged()
+If PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+FreezeChanged = True
+With PropertyPage.SelectedControls(0)
+    CheckEnabled.Value = IIf(.Enabled = True, vbChecked, vbUnchecked)
+    CheckVisualStyles.Value = IIf(.VisualStyles = True, vbChecked, vbUnchecked)
+    CheckAutoSizeContent.Value = IIf(.AutoSizeContent = True, vbChecked, vbUnchecked)
+    CheckLiveScroll.Value = IIf(.LiveScroll = True, vbChecked, vbUnchecked)
+    CheckMouseWheel.Value = IIf(.MouseWheel = True, vbChecked, vbUnchecked)
+    CheckDisableNoScroll.Value = IIf(.DisableNoScroll = True, vbChecked, vbUnchecked)
+    CheckAutoScrollIntoView.Value = IIf(.AutoScrollIntoView = True, vbChecked, vbUnchecked)
+    CheckKeyboardScroll.Value = IIf(.KeyboardScroll = True, vbChecked, vbUnchecked)
+    Dim i As Long
+    For i = 0 To ComboScrollBars.ListCount - 1
+        If ComboScrollBars.ItemData(i) = .ScrollBars Then ComboScrollBars.ListIndex = i: Exit For
+    Next i
+    For i = 0 To ComboBorderStyle.ListCount - 1
+        If ComboBorderStyle.ItemData(i) = .BorderStyle Then ComboBorderStyle.ListIndex = i: Exit For
+    Next i
+    TextVirtualWidth.Text = CStr(.VirtualWidth)
+    TextVirtualHeight.Text = CStr(.VirtualHeight)
+    TextSmallChangeX.Text = CStr(.SmallChangeX)
+    TextSmallChangeY.Text = CStr(.SmallChangeY)
+    TextLargeChangeX.Text = CStr(.LargeChangeX)
+    TextLargeChangeY.Text = CStr(.LargeChangeY)
+    TextPaddingLeft.Text = CStr(.PaddingLeft)
+    TextPaddingTop.Text = CStr(.PaddingTop)
+    TextPaddingRight.Text = CStr(.PaddingRight)
+    TextPaddingBottom.Text = CStr(.PaddingBottom)
+End With
+FreezeChanged = False
+PropertyPage.Changed = False
+End Sub
+
+Private Sub MarkChanged()
+If Not FreezeChanged Then PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckEnabled_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckVisualStyles_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckAutoSizeContent_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckLiveScroll_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckMouseWheel_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckDisableNoScroll_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckAutoScrollIntoView_Click()
+Call MarkChanged
+End Sub
+
+Private Sub CheckKeyboardScroll_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboScrollBars_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ComboBorderStyle_Click()
+Call MarkChanged
+End Sub
+
+Private Sub ValidateNonNegativeBox(ByVal TB As VB.TextBox, ByVal PropName As String, ByRef Cancel As Boolean)
+If FreezeChanged = True Or PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+Dim V As Long
+If Not TryParseLong(TB.Text, V) Or V < 0 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    FreezeChanged = True
+    TB.Text = CStr(CallByName(PropertyPage.SelectedControls(0), PropName, VbGet))
+    FreezeChanged = False
+    Cancel = True
+End If
+End Sub
+
+Private Sub ValidatePositiveBox(ByVal TB As VB.TextBox, ByVal PropName As String, ByRef Cancel As Boolean)
+If FreezeChanged = True Or PropertyPage.SelectedControls.Count = 0 Then Exit Sub
+Dim V As Long
+If Not TryParseLong(TB.Text, V) Or V < 1 Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    FreezeChanged = True
+    TB.Text = CStr(CallByName(PropertyPage.SelectedControls(0), PropName, VbGet))
+    FreezeChanged = False
+    Cancel = True
+End If
+End Sub
+
+Private Sub TextVirtualWidth_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextVirtualWidth_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextVirtualWidth_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextVirtualWidth, "VirtualWidth", Cancel)
+End Sub
+
+Private Sub TextVirtualHeight_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextVirtualHeight_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextVirtualHeight_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextVirtualHeight, "VirtualHeight", Cancel)
+End Sub
+
+Private Sub TextSmallChangeX_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextSmallChangeX_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextSmallChangeX_Validate(Cancel As Boolean)
+Call ValidatePositiveBox(TextSmallChangeX, "SmallChangeX", Cancel)
+End Sub
+
+Private Sub TextSmallChangeY_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextSmallChangeY_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextSmallChangeY_Validate(Cancel As Boolean)
+Call ValidatePositiveBox(TextSmallChangeY, "SmallChangeY", Cancel)
+End Sub
+
+Private Sub TextLargeChangeX_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextLargeChangeX_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextLargeChangeX_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextLargeChangeX, "LargeChangeX", Cancel)
+End Sub
+
+Private Sub TextLargeChangeY_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextLargeChangeY_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextLargeChangeY_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextLargeChangeY, "LargeChangeY", Cancel)
+End Sub
+
+Private Sub TextPaddingLeft_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextPaddingLeft_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextPaddingLeft_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextPaddingLeft, "PaddingLeft", Cancel)
+End Sub
+
+Private Sub TextPaddingTop_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextPaddingTop_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextPaddingTop_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextPaddingTop, "PaddingTop", Cancel)
+End Sub
+
+Private Sub TextPaddingRight_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextPaddingRight_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextPaddingRight_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextPaddingRight, "PaddingRight", Cancel)
+End Sub
+
+Private Sub TextPaddingBottom_Change()
+Call MarkChanged
+End Sub
+
+Private Sub TextPaddingBottom_KeyPress(KeyAscii As Integer)
+Call ComCtlsPPKeyPressOnlyNumeric(KeyAscii)
+End Sub
+
+Private Sub TextPaddingBottom_Validate(Cancel As Boolean)
+Call ValidateNonNegativeBox(TextPaddingBottom, "PaddingBottom", Cancel)
+End Sub
