@@ -37,11 +37,16 @@ Option Explicit
 #Const ImplementThemedReBarFix = True
 
 #If False Then
+Private CbrBorderStyleNone, CbrBorderStyleFixedSingle
 Private CbrOrientationHorizontal, CbrOrientationVertical
 Private CbrBandStyleNormal, CbrBandStyleFixedSize
 Private CbrBandGripperNormal, CbrBandGripperAlways, CbrBandGripperNever
 Private CbrHitResultNoWhere, CbrHitResultCaption, CbrHitResultClient, CbrHitResultGrabber, CbrHitResultChevron, CbrHitResultSplitter
 #End If
+Public Enum CbrBorderStyleConstants
+CbrBorderStyleNone = 0
+CbrBorderStyleFixedSingle = 1
+End Enum
 Public Enum CbrOrientationConstants
 CbrOrientationHorizontal = 0
 CbrOrientationVertical = 1
@@ -538,7 +543,7 @@ Private PropRightToLeftMode As CCRightToLeftModeConstants
 Private PropImageListName As String, PropImageListInit As Boolean
 Private PropBackColor As OLE_COLOR
 Private PropForeColor As OLE_COLOR
-Private PropBorderStyle As Integer
+Private PropBorderStyle As CbrBorderStyleConstants
 Private PropOrientation As CbrOrientationConstants
 Private PropBandBorders As Boolean
 Private PropFixedOrder As Boolean
@@ -1002,7 +1007,8 @@ Friend Property Get FExtender() As Object
 Set FExtender = UserControl.Extender
 End Property
 
-Friend Sub FBandAssignChildByName(ByVal Band As CbrBand, ByVal ChildName As String)
+Public Sub FBandAssignChildByName(ByVal Band As CbrBand, ByVal ChildName As String)
+Attribute FBandAssignChildByName.VB_MemberFlags = "40"
 If Band Is Nothing Then Exit Sub
 If CoolBarDesignMode = True Then
     Band.FSetChildName ChildName
@@ -1492,13 +1498,13 @@ End If
 UserControl.PropertyChanged "ForeColor"
 End Property
 
-Public Property Get BorderStyle() As Integer
+Public Property Get BorderStyle() As CbrBorderStyleConstants
 Attribute BorderStyle.VB_Description = "Returns/sets the border style for an object."
 Attribute BorderStyle.VB_UserMemId = -504
 BorderStyle = PropBorderStyle
 End Property
 
-Public Property Let BorderStyle(ByVal Value As Integer)
+Public Property Let BorderStyle(ByVal Value As CbrBorderStyleConstants)
 Select Case Value
     Case vbBSNone, vbFixedSingle
         PropBorderStyle = Value

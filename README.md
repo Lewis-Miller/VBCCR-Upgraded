@@ -34,7 +34,7 @@ All four new controls can be explored interactively in [`Demo/ComCtlsDemo.vbp`](
 - **Win32 Message & UTF-16 Buffer Safety:** `WM_NOTIFY`, `WM_DRAWITEM`, `WM_MEASUREITEM`, and `WM_STYLECHANGED`/`WM_STYLECHANGING` handlers guard `If lParam = 0 Then Exit Function` before `CopyMemory`. Callback string writers (`LVN_GETDISPINFO`, `LVN_GETINFOTIP`, `TBN_GETINFOTIP`, `TVN_GETINFOTIP`, `TTN_GETDISPINFO`) validate `.cchTextMax` and write 2-byte UTF-16 NULs safely.
 - **ListView Column Headers & Design Preview:** Added `PPListViewColumnHeaders.pag` for design-time column config, `PropertyBag` persistence, and live header rendering when `View = LvwViewReport`
 - **Known MS Font Page Bug:** Microsoft's built-in `StandardFont` Property Page (`msstkprp.dll`) ignores Font Size edits on Apply -- change Font via the Properties Window (`F4`) `Font` (`...`) dialog instead
-- **Automated Regression Test Suite (`TestBench`):** Includes `TestBench\TestBench.vbp` (compiling against only the 5-file core without `Common.bas`, `VisualStyles.bas`, or `CommonDialog.cls`), exercising all foundation modules and all 37 controls across 19 automated test suites (**1,829 checks passing, 0 failures** via `TestBench.exe /autorun`).
+- **Automated Regression Test Suite (`TestBench`):** Includes `TestBench\TestBench.vbp` (compiling against only the 5-file core without `Common.bas`, `VisualStyles.bas`, or `CommonDialog.cls`), exercising all foundation modules and all 37 controls across 19 automated test suites (**1,835 checks passing, 0 failures** via `TestBench.exe /autorun`).
 
 ---
 

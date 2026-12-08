@@ -416,6 +416,11 @@ Private Sub TestRichTextBox()
         .RightToLeft = False
         .ZoomFactor = 1
 
+        .BorderStyle = RtfBorderStyleNone
+        AssertEqualLong "RichTextBox BorderStyle = RtfBorderStyleNone", .BorderStyle, RtfBorderStyleNone
+        .BorderStyle = RtfBorderStyleFixedSingle
+        AssertEqualLong "RichTextBox BorderStyle = RtfBorderStyleFixedSingle", .BorderStyle, RtfBorderStyleFixedSingle
+
         ' SaveFile / LoadFile / FileName tests (RTF, ANSI text, Unicode text, relative path)
         On Error GoTo FileCleanup
         strTmpRtf = App.Path & "\_wave7_tmp.rtf"

@@ -387,6 +387,17 @@ Public Sub TestSuite_Wave9()
     SendMessageW f.CoolBar1.hWndUserControl, WM_NOTIFY, 0&, 0&
     AssertTrue "CoolBar WM_NOTIFY lParam = 0 safely ignored", True
 
+    ' 12b. BorderStyle enum and late-bound FBandAssignChildByName regression
+    f.CoolBar1.BorderStyle = CbrBorderStyleNone
+    AssertEqualLong "CoolBar1.BorderStyle = CbrBorderStyleNone", f.CoolBar1.BorderStyle, CbrBorderStyleNone
+    f.CoolBar1.BorderStyle = CbrBorderStyleFixedSingle
+    AssertEqualLong "CoolBar1.BorderStyle = CbrBorderStyleFixedSingle", f.CoolBar1.BorderStyle, CbrBorderStyleFixedSingle
+
+    CallByName f.CoolBar1, "FBandAssignChildByName", VbMethod, b1, vbNullString
+    AssertTrue "Late-bound FBandAssignChildByName clears Child", (b1.Child Is Nothing)
+    CallByName f.CoolBar1, "FBandAssignChildByName", VbMethod, b1, "cmdChild1"
+    AssertTrue "Late-bound FBandAssignChildByName restores cmdChild1", (b1.Child Is f.cmdChild1)
+
     ' 13. For Each, Remove detachment & Clear detachment
     lngCount = 0
     For Each oBandEnum In f.CoolBar1.Bands

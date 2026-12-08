@@ -12,6 +12,8 @@ Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-J
 
   - (FrameW, CheckBoxW, OptionButtonW, CommandButtonW, LinkLabel, CommandLink, Slider, ToolBar): fixed transparent/drag background artifacts on move, restored FrameW.BorderStyle dropdown enum, and added UseThemeForeColor (default False) so ForeColor applies under Visual Styles
 
+  - (CoolBar, RichTextBox): fixed Error 438 when assigning band child controls in the CoolBar Bands property page and restored BorderStyle dropdown enums on both controls
+
   - Font config & known MS bug: fixed shared Ambient.Font cloning across all 27 Font controls and fractional Font.Size GDI height rounding. Known MS bug: Microsoft's built-in StandardFont Property Page (msstkprp.dll v6.01.9839) drops Font Size edits when clicking Apply across all controls; change Font via the Properties Window (F4) "..." dialog instead
 
 - Reorganized repository structure for standalone distribution:

@@ -24,6 +24,7 @@ Option Explicit
 #Const ImplementThemedBorder = True
 
 #If False Then
+Private RtfBorderStyleNone, RtfBorderStyleFixedSingle
 Private RtfLoadSaveFormatRTF, RtfLoadSaveFormatText, RtfLoadSaveFormatUnicodeText
 Private RtfFindOptionWholeWord, RtfFindOptionMatchCase, RtfFindOptionNoHighlight, RtfFindOptionReverse
 Private RtfActionTypeUnknown, RtfActionTypeTyping, RtfActionTypeDelete, RtfActionTypeOLEDragDrop, RtfActionTypeCut, RtfActionTypePaste, RtfActionTypeAutoTable
@@ -31,6 +32,10 @@ Private RtfSelAlignmentLeft, RtfSelAlignmentRight, RtfSelAlignmentCenter, RtfSel
 Private RtfSelTypeEmpty, RtfSelTypeText, RtfSelTypeObject, RtfSelTypeMultiChar, RtfSelTypeMultiObject
 Private RtfTextModeRichText, RtfTextModePlainText
 #End If
+Public Enum RtfBorderStyleConstants
+RtfBorderStyleNone = 0
+RtfBorderStyleFixedSingle = 1
+End Enum
 Public Enum RtfLoadSaveFormatConstants
 RtfLoadSaveFormatRTF = 0
 RtfLoadSaveFormatText = 1
@@ -730,7 +735,7 @@ Private PropMousePointer As Integer, PropMouseIcon As IPictureDisp
 Private PropMouseTrack As Boolean
 Private PropRightToLeft As Boolean
 Private PropRightToLeftMode As CCRightToLeftModeConstants
-Private PropBorderStyle As Integer
+Private PropBorderStyle As RtfBorderStyleConstants
 Private PropBackColor As OLE_COLOR
 Private PropLocked As Boolean
 Private PropHideSelection As Boolean
@@ -1351,13 +1356,13 @@ Me.RightToLeft = PropRightToLeft
 UserControl.PropertyChanged "RightToLeftMode"
 End Property
 
-Public Property Get BorderStyle() As Integer
+Public Property Get BorderStyle() As RtfBorderStyleConstants
 Attribute BorderStyle.VB_Description = "Returns/sets the border style for an object."
 Attribute BorderStyle.VB_UserMemId = -504
 BorderStyle = PropBorderStyle
 End Property
 
-Public Property Let BorderStyle(ByVal Value As Integer)
+Public Property Let BorderStyle(ByVal Value As RtfBorderStyleConstants)
 Select Case Value
     Case vbBSNone, vbFixedSingle
         PropBorderStyle = Value
