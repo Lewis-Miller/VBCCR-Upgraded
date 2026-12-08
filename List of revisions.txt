@@ -2,6 +2,18 @@ List of revisions (VBCCR-Upgraded):
 Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-Jun-2020).
 
 08-Dec-2026
+- ListView Column Headers design-time support:
+
+  - Added PPListViewColumnHeaders.pag ("Column Headers" property page) with PropertyBag persistence and wired it into ListView.ctl/.ctx, Demo\ComCtlsDemo.vbp, and TestBench\TestBench.vbp
+
+  - Added live design-time column header drawing when View = LvwViewReport and columns are defined so widths, captions, alignments, checkboxes, sort arrows, split buttons, and visual styles preview directly in the Form Designer
+
+- Control fixes & IDE notes:
+
+  - (FrameW, CheckBoxW, OptionButtonW, CommandButtonW, LinkLabel, CommandLink, Slider, ToolBar): fixed transparent/drag background artifacts on move, restored FrameW.BorderStyle dropdown enum, and added UseThemeForeColor (default False) so ForeColor applies under Visual Styles
+
+  - Font config & known MS bug: fixed shared Ambient.Font cloning across all 27 Font controls and fractional Font.Size GDI height rounding. Known MS bug: Microsoft's built-in StandardFont Property Page (msstkprp.dll v6.01.9839) drops Font Size edits when clicking Apply across all controls; change Font via the Properties Window (F4) "..." dialog instead
+
 - Reorganized repository structure for standalone distribution:
 
   - Moved the ComCtlsDemo application and all demo forms into Demo\ and updated relative paths in Demo\ComCtlsDemo.vbp

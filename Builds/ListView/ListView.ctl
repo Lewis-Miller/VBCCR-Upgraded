@@ -9,7 +9,7 @@ Begin VB.UserControl ListView
    ScaleHeight     =   120
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   160
-   ToolboxBitmap   =   "ListView.ctx":0074
+   ToolboxBitmap   =   "ListView.ctx":008E
    Begin VB.Timer TimerImageList 
       Enabled         =   0   'False
       Interval        =   1
@@ -399,6 +399,23 @@ End Type
 Private Type HDTEXTFILTER
 pszText As Long
 cchTextMax As Long
+End Type
+Private Type InitColumnHeaderStruct
+Text As String
+Key As String
+Tag As String
+ToolTipText As String
+WidthDIP As Single
+Alignment As LvwColumnHeaderAlignmentConstants
+Icon As Variant
+IconIndex As Long
+IconOnRight As Boolean
+Resizable As Boolean
+Bold As Boolean
+SplitButton As Boolean
+CheckBox As Boolean
+Checked As Boolean
+SortArrow As LvwColumnHeaderSortArrowConstants
 End Type
 Public Event Click()
 Attribute Click.VB_Description = "Occurs when the user presses and then releases a mouse button over an object."
@@ -1052,6 +1069,7 @@ Private ListViewNextGroupID As Long
 Private ListViewIsClick As Boolean
 Private ListViewMouseOver As Boolean
 Private ListViewDesignMode As Boolean, ListViewTopDesignMode As Boolean
+Private ListViewDesignReportView As Boolean
 Private ListViewFocusIndex As Long
 Private ListViewLabelInEdit As Boolean
 Private ListViewStartLabelEdit As Boolean
@@ -1344,6 +1362,7 @@ If ListViewDesignMode = True Then
     .iIndent = 0
     End With
     If ListViewHandle <> 0 Then SendMessage ListViewHandle, LVM_INSERTITEM, 0, ByVal VarPtr(LVI)
+    Call SyncDesignTimeView
 End If
 End Sub
 
@@ -1433,6 +1452,7 @@ PropVirtualItemCount = .ReadProperty("VirtualItemCount", 0)
 PropVirtualDisabledInfos = .ReadProperty("VirtualDisabledInfos", 0)
 End With
 Call CreateListView
+Call FReadColumnHeadersFromBag(PropBag)
 If ListViewDesignMode = False Then
     If Not PropIconsName = "(None)" Or Not PropSmallIconsName = "(None)" Or Not PropColumnHeaderIconsName = "(None)" Or Not PropGroupIconsName = "(None)" Then TimerImageList.Enabled = True
 Else
@@ -1446,6 +1466,7 @@ Else
     .iIndent = 0
     End With
     If ListViewHandle <> 0 Then SendMessage ListViewHandle, LVM_INSERTITEM, 0, ByVal VarPtr(LVI)
+    Call SyncDesignTimeView
 End If
 End Sub
 
@@ -1522,6 +1543,7 @@ With PropBag
 .WriteProperty "VirtualItemCount", PropVirtualItemCount, 0
 .WriteProperty "VirtualDisabledInfos", PropVirtualDisabledInfos, 0
 End With
+Call FWriteColumnHeadersToBag(PropBag)
 End Sub
 
 Private Sub UserControl_OLECompleteDrag(Effect As Long)
@@ -2491,10 +2513,22 @@ If ListViewDesignMode = False Then
                 SendMessage ListViewHeaderHandle, HDM_SETIMAGELIST, HDSIL_NORMAL, ByVal 0&
             End If
             If Me.ColumnHeaders.Count > 0 Then
-                Dim i As Long, Icon As Long
+                Dim i As Long, IconIdx As Long, vIcon As Variant
                 For i = 1 To Me.ColumnHeaders.Count
-                    Icon = Me.FColumnHeaderIcon(i)
-                    If Icon > 0 Then Me.FColumnHeaderIcon(i) = Icon
+                    On Error Resume Next
+                    vIcon = Me.ColumnHeaders(i).Icon
+                    If VarType(vIcon) = vbString Then
+                        If Len(vIcon) > 0 Then
+                            Me.ColumnHeaders(i).Icon = vIcon
+                        Else
+                            IconIdx = Me.FColumnHeaderIcon(i)
+                            If IconIdx > 0 Then Me.FColumnHeaderIcon(i) = IconIdx
+                        End If
+                    Else
+                        IconIdx = Me.FColumnHeaderIcon(i)
+                        If IconIdx > 0 Then Me.FColumnHeaderIcon(i) = IconIdx
+                    End If
+                    On Error GoTo 0
                 Next i
             End If
         End If
@@ -2703,6 +2737,9 @@ If ListViewHandle <> 0 And ListViewDesignMode = False Then
             If PropPictureAlignment = LvwPictureAlignmentTile Then Set Me.Picture = PropPicture
         End If
     End If
+ElseIf ListViewHandle <> 0 And ListViewDesignMode = True Then
+    Call SyncDesignTimeView
+    Me.Refresh
 End If
 UserControl.PropertyChanged "View"
 End Property
@@ -2789,6 +2826,7 @@ If ListViewHandle <> 0 And ComCtlsSupportLevel() >= 2 Then
                 If (dwStyle And HDS_CHECKBOXES) = HDS_CHECKBOXES Then dwStyle = dwStyle And Not HDS_CHECKBOXES
             End If
             SetWindowLong ListViewHeaderHandle, GWL_STYLE, dwStyle
+            If ListViewDesignMode = True Then Me.Refresh
         End If
     End If
 End If
@@ -3025,6 +3063,7 @@ If ListViewHandle <> 0 Then
         If (dwStyle And LVS_NOCOLUMNHEADER) = LVS_NOCOLUMNHEADER Then dwStyle = dwStyle And Not LVS_NOCOLUMNHEADER
     End If
     SetWindowLong ListViewHandle, GWL_STYLE, dwStyle
+    If ListViewDesignMode = True Then Me.Refresh
 End If
 UserControl.PropertyChanged "HideColumnHeaders"
 End Property
@@ -4214,7 +4253,7 @@ End With
 If ListViewHandle <> 0 Then
     SendMessage ListViewHandle, WM_SETREDRAW, 0, ByVal 0&
     If SendMessage(ListViewHandle, LVM_INSERTCOLUMN, ColumnHeaderIndex - 1, ByVal VarPtr(LVC)) = -1 Then
-        If PropRedraw = True Then SendMessage ListViewHandle, WM_SETREDRAW, 1, ByVal 0&
+        If PropRedraw = True Or ListViewDesignMode = True Then SendMessage ListViewHandle, WM_SETREDRAW, 1, ByVal 0&
         Exit Function
     End If
     If (ColumnHeaderIndex - 1) = 0 Then
@@ -4234,11 +4273,13 @@ If ListViewHandle <> 0 Then
         If HdrImlHandle <> 0 Then SendMessage ListViewHeaderHandle, HDM_SETIMAGELIST, HDSIL_NORMAL, ByVal HdrImlHandle
     End If
     Call RebuildListItems
-    If PropRedraw = True Then
+    If PropRedraw = True Or ListViewDesignMode = True Then
         SendMessage ListViewHandle, WM_SETREDRAW, 1, ByVal 0&
+        If ListViewDesignMode = True Then Call SyncDesignTimeView
         Me.Refresh
     End If
 End If
+If ListViewDesignMode = True Then UserControl.PropertyChanged "ColumnHeaders"
 FColumnHeadersAdd = True
 End Function
 
@@ -4248,15 +4289,138 @@ If ListViewHandle <> 0 Then
     SendMessage ListViewHandle, LVM_DELETECOLUMN, Index - 1, ByVal 0&
     Call SetColumnsSubItemIndex(0)
     Call RebuildListItems
-    If PropRedraw = True Then
+    If PropRedraw = True Or ListViewDesignMode = True Then
         SendMessage ListViewHandle, WM_SETREDRAW, 1, ByVal 0&
+        If ListViewDesignMode = True Then Call SyncDesignTimeView
         Me.Refresh
     End If
 End If
+If ListViewDesignMode = True Then UserControl.PropertyChanged "ColumnHeaders"
 End Sub
 
 Friend Sub FColumnHeadersClear()
-If ListViewHandle <> 0 Then Do While SendMessage(ListViewHandle, LVM_DELETECOLUMN, 0, ByVal 0&) = 1: Loop
+If ListViewHandle <> 0 Then
+    Do While SendMessage(ListViewHandle, LVM_DELETECOLUMN, 0, ByVal 0&) = 1: Loop
+    If ListViewDesignMode = True Then
+        Call SyncDesignTimeView
+        Me.Refresh
+    End If
+End If
+If ListViewDesignMode = True Then UserControl.PropertyChanged "ColumnHeaders"
+End Sub
+
+Friend Sub FWriteColumnHeadersToBag(ByVal PropBag As PropertyBag)
+If PropBag Is Nothing Then Exit Sub
+If Me.ColumnHeaders.Count > 0 Then
+    Dim InnerBag As New PropertyBag
+    Dim i As Long, ColHdr As LvwColumnHeader, TagStr As String, WidthDIP As Single, IconVal As Variant
+    InnerBag.WriteProperty "InitColCount", Me.ColumnHeaders.Count, 0&
+    For i = 1 To Me.ColumnHeaders.Count
+        Set ColHdr = Me.ColumnHeaders(i)
+        InnerBag.WriteProperty "InitColText" & CStr(i), StrToVar(ColHdr.Text), vbNullString
+        InnerBag.WriteProperty "InitColKey" & CStr(i), StrToVar(ColHdr.Key), vbNullString
+        If Not IsObject(ColHdr.Tag) Then TagStr = CStr(ColHdr.Tag) Else TagStr = vbNullString
+        InnerBag.WriteProperty "InitColTag" & CStr(i), StrToVar(TagStr), vbNullString
+        InnerBag.WriteProperty "InitColToolTip" & CStr(i), StrToVar(ColHdr.ToolTipText), vbNullString
+        WidthDIP = CSng(UserControl.ScaleX(ColHdr.Width, vbContainerSize, vbPixels) / PixelsPerDIP_X())
+        InnerBag.WriteProperty "InitColWidth" & CStr(i), WidthDIP, 96!
+        InnerBag.WriteProperty "InitColAlign" & CStr(i), CLng(ColHdr.Alignment), CLng(LvwColumnHeaderAlignmentLeft)
+        IconVal = ColHdr.Icon
+        If VarType(IconVal) = vbString Then
+            InnerBag.WriteProperty "InitColIcon" & CStr(i), StrToVar(CStr(IconVal)), 0&
+            InnerBag.WriteProperty "InitColIconIndex" & CStr(i), ColHdr.IconIndex, 0&
+        Else
+            InnerBag.WriteProperty "InitColIcon" & CStr(i), CLng(IconVal), 0&
+        End If
+        InnerBag.WriteProperty "InitColIconOnRight" & CStr(i), ColHdr.IconOnRight, False
+        InnerBag.WriteProperty "InitColResizable" & CStr(i), ColHdr.Resizable, True
+        InnerBag.WriteProperty "InitColBold" & CStr(i), ColHdr.Bold, False
+        InnerBag.WriteProperty "InitColSplitButton" & CStr(i), ColHdr.SplitButton, False
+        InnerBag.WriteProperty "InitColCheckBox" & CStr(i), ColHdr.CheckBox, False
+        InnerBag.WriteProperty "InitColChecked" & CStr(i), ColHdr.Checked, False
+        InnerBag.WriteProperty "InitColSortArrow" & CStr(i), CLng(ColHdr.SortArrow), CLng(LvwColumnHeaderSortArrowNone)
+    Next i
+    PropBag.WriteProperty "InitColumnHeaders", InnerBag.Contents, 0
+Else
+    PropBag.WriteProperty "InitColumnHeaders", 0, 0
+End If
+End Sub
+
+Friend Sub FReadColumnHeadersFromBag(ByVal PropBag As PropertyBag)
+If PropBag Is Nothing Then Exit Sub
+Dim InnerBag As New PropertyBag
+On Error Resume Next
+InnerBag.Contents = PropBag.ReadProperty("InitColumnHeaders", 0)
+On Error GoTo 0
+Dim InitColCount As Long, i As Long
+Dim InitCols() As InitColumnHeaderStruct
+InitColCount = InnerBag.ReadProperty("InitColCount", 0&)
+If InitColCount > 0 Then
+    ReDim InitCols(1 To InitColCount) As InitColumnHeaderStruct
+    Dim VarValue As Variant, AlignVal As Long, SortVal As Long
+    For i = 1 To InitColCount
+        InitCols(i).Text = VarToStr(InnerBag.ReadProperty("InitColText" & CStr(i), vbNullString))
+        InitCols(i).Key = VarToStr(InnerBag.ReadProperty("InitColKey" & CStr(i), vbNullString))
+        InitCols(i).Tag = VarToStr(InnerBag.ReadProperty("InitColTag" & CStr(i), vbNullString))
+        InitCols(i).ToolTipText = VarToStr(InnerBag.ReadProperty("InitColToolTip" & CStr(i), vbNullString))
+        InitCols(i).WidthDIP = CSng(InnerBag.ReadProperty("InitColWidth" & CStr(i), 96!))
+        If InitCols(i).WidthDIP < 0! Then InitCols(i).WidthDIP = 0!
+        AlignVal = CLng(InnerBag.ReadProperty("InitColAlign" & CStr(i), CLng(LvwColumnHeaderAlignmentLeft)))
+        Select Case AlignVal
+            Case LvwColumnHeaderAlignmentLeft, LvwColumnHeaderAlignmentRight, LvwColumnHeaderAlignmentCenter
+                InitCols(i).Alignment = AlignVal
+            Case Else
+                InitCols(i).Alignment = LvwColumnHeaderAlignmentLeft
+        End Select
+        VarValue = InnerBag.ReadProperty("InitColIcon" & CStr(i), 0&)
+        If VarType(VarValue) = vbArray + vbByte Then
+            InitCols(i).Icon = VarToStr(VarValue)
+            InitCols(i).IconIndex = CLng(InnerBag.ReadProperty("InitColIconIndex" & CStr(i), 0&))
+        Else
+            InitCols(i).Icon = CLng(VarValue)
+            InitCols(i).IconIndex = CLng(VarValue)
+        End If
+        If InitCols(i).IconIndex < 0 Then InitCols(i).IconIndex = 0
+        InitCols(i).IconOnRight = CBool(InnerBag.ReadProperty("InitColIconOnRight" & CStr(i), False))
+        InitCols(i).Resizable = CBool(InnerBag.ReadProperty("InitColResizable" & CStr(i), True))
+        InitCols(i).Bold = CBool(InnerBag.ReadProperty("InitColBold" & CStr(i), False))
+        InitCols(i).SplitButton = CBool(InnerBag.ReadProperty("InitColSplitButton" & CStr(i), False))
+        InitCols(i).CheckBox = CBool(InnerBag.ReadProperty("InitColCheckBox" & CStr(i), False))
+        InitCols(i).Checked = CBool(InnerBag.ReadProperty("InitColChecked" & CStr(i), False))
+        SortVal = CLng(InnerBag.ReadProperty("InitColSortArrow" & CStr(i), CLng(LvwColumnHeaderSortArrowNone)))
+        Select Case SortVal
+            Case LvwColumnHeaderSortArrowNone, LvwColumnHeaderSortArrowDown, LvwColumnHeaderSortArrowUp
+                InitCols(i).SortArrow = SortVal
+            Case Else
+                InitCols(i).SortArrow = LvwColumnHeaderSortArrowNone
+        End Select
+    Next i
+End If
+If InitColCount > 0 And ListViewHandle <> 0 Then
+    Dim ColHeaderImlInit As Boolean, WidthVal As Single, ColAdded As LvwColumnHeader
+    ColHeaderImlInit = PropColumnHeaderIconsInit
+    PropColumnHeaderIconsInit = True
+    For i = 1 To InitColCount
+        WidthVal = UserControl.ScaleX(InitCols(i).WidthDIP * PixelsPerDIP_X(), vbPixels, vbContainerSize)
+        On Error Resume Next
+        Set ColAdded = Me.ColumnHeaders.Add(i, InitCols(i).Key, InitCols(i).Text, WidthVal, InitCols(i).Alignment, InitCols(i).IconIndex)
+        On Error GoTo 0
+        If Not ColAdded Is Nothing Then
+            ColAdded.FInit ObjPtr(Me), InitCols(i).Key, InitCols(i).Icon, InitCols(i).IconIndex
+            ColAdded.Tag = InitCols(i).Tag
+            ColAdded.ToolTipText = InitCols(i).ToolTipText
+            ColAdded.IconOnRight = InitCols(i).IconOnRight
+            ColAdded.Resizable = InitCols(i).Resizable
+            ColAdded.Bold = InitCols(i).Bold
+            ColAdded.SplitButton = InitCols(i).SplitButton
+            ColAdded.CheckBox = InitCols(i).CheckBox
+            If InitCols(i).CheckBox = True And InitCols(i).Checked = True Then ColAdded.Checked = True
+            ColAdded.SortArrow = InitCols(i).SortArrow
+            Set ColAdded = Nothing
+        End If
+    Next i
+    PropColumnHeaderIconsInit = ColHeaderImlInit
+End If
 End Sub
 
 Friend Sub FColumnHeadersRedraw()
@@ -4306,6 +4470,7 @@ If ListViewHandle <> 0 Then
     End With
     SendMessage ListViewHandle, LVM_SETCOLUMN, Index - 1, ByVal VarPtr(LVC)
 End If
+If ListViewDesignMode = True Then UserControl.PropertyChanged "ColumnHeaders"
 End Property
 
 Friend Property Get FColumnHeaderIcon(ByVal Index As Long) As Long
@@ -4364,6 +4529,10 @@ If ListViewHandle <> 0 Then
         SendMessage ListViewHandle, LVM_UPDATE, 0, ByVal 0&
         If PropRedraw = True Then SendMessage ListViewHandle, WM_SETREDRAW, 1, ByVal 0&
     End If
+End If
+If ListViewDesignMode = True Then
+    UserControl.PropertyChanged "ColumnHeaders"
+    Me.Refresh
 End If
 End Property
 
@@ -5670,6 +5839,7 @@ If ListViewHandle <> 0 Then
     ListViewHandle = 0
 End If
 ListViewHeaderHandle = 0
+ListViewDesignReportView = False
 ListViewToolTipHandle = 0
 ListViewListItemsControl = 0
 ListViewFocusIndex = 0
@@ -6865,6 +7035,78 @@ If EnsureHeaderHandle() <> 0 Then
     SendMessage ListViewHandle, LVM_UPDATE, 0, ByVal 0&
     Me.Refresh
 End If
+End Sub
+
+Private Sub SyncDesignTimeView()
+If ListViewHandle = 0 Or ListViewDesignMode = False Then Exit Sub
+Dim WantReport As Boolean
+WantReport = CBool(PropView = LvwViewReport And Me.ColumnHeaders.Count > 0)
+If WantReport <> ListViewDesignReportView Then
+    If ComCtlsSupportLevel() >= 1 Then
+        SendMessage ListViewHandle, LVM_SETVIEW, IIf(WantReport = True, LV_VIEW_DETAILS, LV_VIEW_LIST), ByVal 0&
+    Else
+        Dim dwStyle As Long
+        dwStyle = GetWindowLong(ListViewHandle, GWL_STYLE)
+        dwStyle = dwStyle And Not LVS_TYPEMASK
+        If WantReport = True Then dwStyle = dwStyle Or LVS_REPORT Else dwStyle = dwStyle Or LVS_LIST
+        SetWindowLong ListViewHandle, GWL_STYLE, dwStyle
+    End If
+    ListViewDesignReportView = WantReport
+    If WantReport = True Then Call ApplyDesignHeaderStyles
+ElseIf WantReport = True And ListViewHeaderHandle = 0 Then
+    Call ApplyDesignHeaderStyles
+End If
+If SendMessage(ListViewHandle, LVM_GETITEMCOUNT, 0, ByVal 0&) > 0 Then
+    Dim LVI As LVITEM, Buffer As String
+    On Error Resume Next
+    Buffer = Ambient.DisplayName
+    On Error GoTo 0
+    If Buffer <> vbNullString Then
+        LVI.pszText = StrPtr(Buffer)
+        LVI.iSubItem = 0
+        SendMessage ListViewHandle, LVM_SETITEMTEXT, 0, ByVal VarPtr(LVI)
+    End If
+End If
+End Sub
+
+Private Sub ApplyDesignHeaderStyles()
+If EnsureHeaderHandle() = 0 Then Exit Sub
+Call SetVisualStylesHeader
+If ListViewFontHandle <> 0 Then SendMessage ListViewHeaderHandle, WM_SETFONT, ListViewFontHandle, ByVal 1&
+Dim dwStyle As Long, NewStyle As Long
+dwStyle = GetWindowLong(ListViewHeaderHandle, GWL_STYLE)
+NewStyle = dwStyle
+If ComCtlsSupportLevel() >= 2 Then
+    If PropAllowColumnCheckboxes = True Then NewStyle = NewStyle Or HDS_CHECKBOXES Else NewStyle = NewStyle And Not HDS_CHECKBOXES
+    If PropResizableColumnHeaders = True Then NewStyle = NewStyle And Not HDS_NOSIZING Else NewStyle = NewStyle Or HDS_NOSIZING
+    If PropUseColumnChevron = True Then NewStyle = NewStyle Or HDS_OVERFLOW Else NewStyle = NewStyle And Not HDS_OVERFLOW
+End If
+If PropClickableColumnHeaders = True Then NewStyle = NewStyle Or HDS_BUTTONS Else NewStyle = NewStyle And Not HDS_BUTTONS
+If PropHighlightColumnHeaders = True Then NewStyle = NewStyle Or HDS_HOTTRACK Else NewStyle = NewStyle And Not HDS_HOTTRACK
+If PropTrackSizeColumnHeaders = True Then NewStyle = NewStyle Or HDS_FULLDRAG Else NewStyle = NewStyle And Not HDS_FULLDRAG
+If PropUseColumnFilterBar = True Then NewStyle = NewStyle Or HDS_FILTERBAR Else NewStyle = NewStyle And Not HDS_FILTERBAR
+If NewStyle <> dwStyle Then
+    SetWindowLong ListViewHeaderHandle, GWL_STYLE, NewStyle
+    If PropUseColumnFilterBar = True Then
+        Dim HDL As HDLAYOUT, RC As RECT, WPOS As WINDOWPOS
+        GetClientRect ListViewHandle, RC
+        HDL.lpRC = VarPtr(RC)
+        HDL.lpWPOS = VarPtr(WPOS)
+        SendMessage ListViewHeaderHandle, HDM_LAYOUT, 0, ByVal VarPtr(HDL)
+        If WPOS.hWnd <> 0 Then SetWindowPos WPOS.hWnd, WPOS.hWndInsertAfter, WPOS.X, WPOS.Y, WPOS.CX, WPOS.CY, WPOS.Flags
+    End If
+End If
+Dim dwMask As Long
+If PropRightToLeft = True And PropRightToLeftLayout = True Then dwMask = WS_EX_LAYOUTRTL Else dwMask = 0
+Call ComCtlsSetRightToLeft(ListViewHeaderHandle, dwMask)
+If Me.ColumnHeaders.Count > 0 Then
+    Dim i As Long, RTLRead As Boolean
+    RTLRead = CBool(PropRightToLeft = True And PropRightToLeftLayout = False)
+    For i = 1 To Me.ColumnHeaders.Count
+        Call SetColumnRTLReading(i, RTLRead)
+    Next i
+End If
+SendMessage ListViewHandle, LVM_UPDATE, 0, ByVal 0&
 End Sub
 
 Private Sub UpdateHeaderToolTipRect(ByVal hWnd As Long)

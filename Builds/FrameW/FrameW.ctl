@@ -22,6 +22,14 @@ Option Explicit
 
 #Const ImplementThemedButton = True
 
+#If False Then
+Private FrmBorderStyleNone, FrmBorderStyleFixedSingle
+#End If
+Public Enum FrmBorderStyleConstants
+FrmBorderStyleNone = 0
+FrmBorderStyleFixedSingle = 1
+End Enum
+
 Private Type RECT
 Left As Long
 Top As Long
@@ -169,7 +177,7 @@ Private PropMousePointer As Integer, PropMouseIcon As IPictureDisp
 Private PropMouseTrack As Boolean
 Private PropRightToLeft As Boolean
 Private PropRightToLeftMode As CCRightToLeftModeConstants
-Private PropBorderStyle As Integer
+Private PropBorderStyle As FrmBorderStyleConstants
 Private PropCaption As String
 Private PropAlignment As VBRUN.AlignmentConstants
 Private PropTransparent As Boolean
@@ -720,13 +728,13 @@ Me.RightToLeft = PropRightToLeft
 UserControl.PropertyChanged "RightToLeftMode"
 End Property
 
-Public Property Get BorderStyle() As Integer
+Public Property Get BorderStyle() As FrmBorderStyleConstants
 Attribute BorderStyle.VB_Description = "Returns/sets the border style for an object."
 Attribute BorderStyle.VB_UserMemId = -504
 BorderStyle = PropBorderStyle
 End Property
 
-Public Property Let BorderStyle(ByVal Value As Integer)
+Public Property Let BorderStyle(ByVal Value As FrmBorderStyleConstants)
 Select Case Value
     Case vbBSNone, vbFixedSingle
         PropBorderStyle = Value

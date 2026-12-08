@@ -1,0 +1,735 @@
+VERSION 5.00
+Begin VB.PropertyPage PPListViewColumnHeaders 
+   AutoRedraw      =   -1  'True
+   Caption         =   "Column Headers"
+   ClientHeight    =   7425
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   6450
+   LockControls    =   -1  'True
+   PaletteMode     =   0  'Halftone
+   ScaleHeight     =   7425
+   ScaleWidth      =   6450
+   Begin VB.CheckBox CheckChecked 
+      Caption         =   "Ch&ecked"
+      Enabled         =   0   'False
+      Height          =   255
+      Left            =   3600
+      TabIndex        =   23
+      Top             =   4470
+      Width           =   2685
+   End
+   Begin VB.CheckBox CheckCheckBox 
+      Caption         =   "&CheckBox"
+      Enabled         =   0   'False
+      Height          =   255
+      Left            =   3600
+      TabIndex        =   22
+      Top             =   4050
+      Width           =   2685
+   End
+   Begin VB.CheckBox CheckSplitButton 
+      Caption         =   "S&plitButton"
+      Enabled         =   0   'False
+      Height          =   255
+      Left            =   3600
+      TabIndex        =   21
+      Top             =   3630
+      Width           =   2685
+   End
+   Begin VB.CheckBox CheckBold 
+      Caption         =   "&Bold"
+      Enabled         =   0   'False
+      Height          =   255
+      Left            =   3600
+      TabIndex        =   20
+      Top             =   3210
+      Width           =   2685
+   End
+   Begin VB.CheckBox CheckResizable 
+      Caption         =   "&Resizable"
+      Enabled         =   0   'False
+      Height          =   255
+      Left            =   3600
+      TabIndex        =   19
+      Top             =   2790
+      Width           =   2685
+   End
+   Begin VB.CheckBox CheckIconOnRight 
+      Caption         =   "Icon&OnRight"
+      Enabled         =   0   'False
+      Height          =   255
+      Left            =   3600
+      TabIndex        =   18
+      Top             =   2370
+      Width           =   2685
+   End
+   Begin VB.TextBox TextIcon 
+      BackColor       =   &H8000000F&
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      TabIndex        =   17
+      Top             =   3600
+      Width           =   1860
+   End
+   Begin VB.ComboBox ComboSortArrow 
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      Style           =   2  'Dropdown List
+      TabIndex        =   15
+      Top             =   3180
+      Width           =   1860
+   End
+   Begin VB.ComboBox ComboAlignment 
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      Style           =   2  'Dropdown List
+      TabIndex        =   13
+      Top             =   2760
+      Width           =   1860
+   End
+   Begin VB.TextBox TextColWidth 
+      BackColor       =   &H8000000F&
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      TabIndex        =   11
+      Top             =   2340
+      Width           =   1860
+   End
+   Begin VB.TextBox TextToolTipText 
+      BackColor       =   &H8000000F&
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      TabIndex        =   9
+      Top             =   1860
+      Width           =   5085
+   End
+   Begin VB.TextBox TextTag 
+      BackColor       =   &H8000000F&
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      TabIndex        =   7
+      Top             =   1440
+      Width           =   5085
+   End
+   Begin VB.TextBox TextKey 
+      BackColor       =   &H8000000F&
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      TabIndex        =   5
+      Top             =   1020
+      Width           =   5085
+   End
+   Begin VB.TextBox TextText 
+      BackColor       =   &H8000000F&
+      Enabled         =   0   'False
+      Height          =   315
+      Left            =   1200
+      TabIndex        =   3
+      Top             =   600
+      Width           =   5085
+   End
+   Begin VB.CommandButton CommandRemove 
+      Caption         =   "&Remove..."
+      Height          =   315
+      Left            =   5220
+      TabIndex        =   27
+      ToolTipText     =   "Remove Selected Column Header"
+      Top             =   120
+      Width           =   1065
+   End
+   Begin VB.CommandButton CommandInsert 
+      Caption         =   "I&nsert..."
+      Height          =   315
+      Left            =   4080
+      TabIndex        =   26
+      ToolTipText     =   "Insert Column Header"
+      Top             =   120
+      Width           =   1065
+   End
+   Begin VB.CommandButton CommandNext 
+      Caption         =   "4"
+      Enabled         =   0   'False
+      BeginProperty Font 
+         Name            =   "Marlett"
+         Size            =   9
+         Charset         =   2
+         Weight          =   500
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   315
+      Left            =   2550
+      TabIndex        =   25
+      ToolTipText     =   "Select Next Column Header"
+      Top             =   120
+      Width           =   315
+   End
+   Begin VB.CommandButton CommandBack 
+      Caption         =   "3"
+      Enabled         =   0   'False
+      BeginProperty Font 
+         Name            =   "Marlett"
+         Size            =   9
+         Charset         =   2
+         Weight          =   500
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   315
+      Left            =   2220
+      TabIndex        =   24
+      ToolTipText     =   "Select Previous Column Header"
+      Top             =   120
+      Width           =   315
+   End
+   Begin VB.TextBox TextIndex 
+      BackColor       =   &H8000000F&
+      Height          =   315
+      Left            =   1200
+      Locked          =   -1  'True
+      TabIndex        =   1
+      Text            =   "0 of 0"
+      Top             =   120
+      Width           =   960
+   End
+   Begin VB.Label LabelIcon 
+      Caption         =   "Ic&on:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   16
+      Top             =   3660
+      Width           =   1020
+   End
+   Begin VB.Label LabelSortArrow 
+      Caption         =   "&SortArrow:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   14
+      Top             =   3240
+      Width           =   1020
+   End
+   Begin VB.Label LabelAlignment 
+      Caption         =   "&Alignment:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   12
+      Top             =   2820
+      Width           =   1020
+   End
+   Begin VB.Label LabelWidth 
+      Caption         =   "&Width:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   10
+      Top             =   2400
+      Width           =   1020
+   End
+   Begin VB.Label LabelToolTipText 
+      Caption         =   "ToolTi&pText:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   8
+      Top             =   1920
+      Width           =   1020
+   End
+   Begin VB.Label LabelTag 
+      Caption         =   "Ta&g:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   6
+      Top             =   1500
+      Width           =   1020
+   End
+   Begin VB.Label LabelKey 
+      Caption         =   "&Key:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   4
+      Top             =   1080
+      Width           =   1020
+   End
+   Begin VB.Label LabelText 
+      Caption         =   "&Text:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   2
+      Top             =   660
+      Width           =   1020
+   End
+   Begin VB.Label LabelIndex 
+      Caption         =   "&Index:"
+      Height          =   195
+      Left            =   120
+      TabIndex        =   0
+      Top             =   180
+      Width           =   1020
+   End
+End
+Attribute VB_Name = "PPListViewColumnHeaders"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+Option Explicit
+Private CurrIndex As Long
+Private FreezeChanged As Boolean
+
+Private Sub PropertyPage_Initialize()
+Call ComCtlsShowAllUIStates(PropertyPage.hWnd)
+CurrIndex = 0
+With ComboAlignment
+.AddItem LvwColumnHeaderAlignmentLeft & " - Left"
+.ItemData(.NewIndex) = LvwColumnHeaderAlignmentLeft
+.AddItem LvwColumnHeaderAlignmentRight & " - Right"
+.ItemData(.NewIndex) = LvwColumnHeaderAlignmentRight
+.AddItem LvwColumnHeaderAlignmentCenter & " - Center"
+.ItemData(.NewIndex) = LvwColumnHeaderAlignmentCenter
+End With
+With ComboSortArrow
+.AddItem LvwColumnHeaderSortArrowNone & " - None"
+.ItemData(.NewIndex) = LvwColumnHeaderSortArrowNone
+.AddItem LvwColumnHeaderSortArrowDown & " - Down"
+.ItemData(.NewIndex) = LvwColumnHeaderSortArrowDown
+.AddItem LvwColumnHeaderSortArrowUp & " - Up"
+.ItemData(.NewIndex) = LvwColumnHeaderSortArrowUp
+End With
+End Sub
+
+Private Sub PropertyPage_ApplyChanges()
+If Not ApplyCurrentColumn() Then Exit Sub
+Call PropertyPage_SelectionChanged
+End Sub
+
+Private Sub PropertyPage_SelectionChanged()
+If PropertyPage.SelectedControls.Count <> 1 Then
+    CurrIndex = 0
+    TextIndex.Text = "0 of 0"
+    Call ApplyControlStates
+    Exit Sub
+End If
+With PropertyPage.SelectedControls(0)
+If .ColumnHeaders.Count > 0 Then
+    If CurrIndex = 0 Or CurrIndex > .ColumnHeaders.Count Then CurrIndex = 1
+    Call LoadColumnFields(CurrIndex)
+Else
+    CurrIndex = 0
+    TextIndex.Text = "0 of 0"
+End If
+End With
+Call ApplyControlStates
+End Sub
+
+Private Function ApplyCurrentColumn() As Boolean
+If PropertyPage.SelectedControls.Count <> 1 Then
+    ApplyCurrentColumn = True
+    Exit Function
+End If
+On Error Resume Next
+PropertyPage.ValidateControls
+If Err.Number = 380 Then
+    On Error GoTo 0
+    Exit Function
+End If
+On Error GoTo 0
+If CurrIndex <= 0 Then
+    ApplyCurrentColumn = True
+    Exit Function
+End If
+With PropertyPage.SelectedControls(0)
+If CurrIndex > .ColumnHeaders.Count Then
+    ApplyCurrentColumn = True
+    Exit Function
+End If
+Dim i As Long
+If TextKey.Text <> vbNullString Then
+    For i = 1 To .ColumnHeaders.Count
+        If i <> CurrIndex Then
+            If StrComp(.ColumnHeaders(i).Key, TextKey.Text, vbTextCompare) = 0 Then
+                MsgBox "Invalid property value", vbCritical + vbOKOnly
+                If TextKey.Enabled = True Then TextKey.SetFocus
+                Exit Function
+            End If
+        End If
+    Next i
+End If
+Dim WidthVal As Single
+If Not TryParseNonNegSingle(TextColWidth.Text, WidthVal) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If TextColWidth.Enabled = True Then TextColWidth.SetFocus
+    Exit Function
+End If
+Dim IconVal As Variant, IconLng As Long
+If Not ResolveIconValue(TextIcon.Text, IconVal, IconLng) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    If TextIcon.Enabled = True Then TextIcon.SetFocus
+    Exit Function
+End If
+With .ColumnHeaders(CurrIndex)
+.Key = TextKey.Text
+.Text = TextText.Text
+.Tag = TextTag.Text
+.ToolTipText = TextToolTipText.Text
+.Width = WidthVal
+If ComboAlignment.ListIndex >= 0 Then .Alignment = ComboAlignment.ItemData(ComboAlignment.ListIndex)
+If ComboSortArrow.ListIndex >= 0 Then .SortArrow = ComboSortArrow.ItemData(ComboSortArrow.ListIndex)
+.Icon = IconVal
+.IconOnRight = CBool(CheckIconOnRight.Value = vbChecked)
+.Resizable = CBool(CheckResizable.Value = vbChecked)
+.Bold = CBool(CheckBold.Value = vbChecked)
+.SplitButton = CBool(CheckSplitButton.Value = vbChecked)
+.CheckBox = CBool(CheckCheckBox.Value = vbChecked)
+If .CheckBox = True Then .Checked = CBool(CheckChecked.Value = vbChecked)
+End With
+.Refresh
+End With
+ApplyCurrentColumn = True
+End Function
+
+Private Sub LoadColumnFields(ByVal Index As Long)
+With PropertyPage.SelectedControls(0)
+If Index < 1 Or Index > .ColumnHeaders.Count Then Exit Sub
+TextIndex.Text = CStr(Index) & " of " & CStr(.ColumnHeaders.Count)
+FreezeChanged = True
+With .ColumnHeaders(Index)
+TextText.Text = .Text
+TextKey.Text = .Key
+If Not IsObject(.Tag) Then TextTag.Text = CStr(.Tag) Else TextTag.Text = vbNullString
+TextToolTipText.Text = .ToolTipText
+TextColWidth.Text = CStr(.Width)
+Dim j As Long
+For j = 0 To ComboAlignment.ListCount - 1
+    If ComboAlignment.ItemData(j) = .Alignment Then
+        ComboAlignment.ListIndex = j
+        Exit For
+    End If
+Next j
+For j = 0 To ComboSortArrow.ListCount - 1
+    If ComboSortArrow.ItemData(j) = .SortArrow Then
+        ComboSortArrow.ListIndex = j
+        Exit For
+    End If
+Next j
+TextIcon.Text = CStr(.Icon)
+CheckIconOnRight.Value = IIf(.IconOnRight = True, vbChecked, vbUnchecked)
+CheckResizable.Value = IIf(.Resizable = True, vbChecked, vbUnchecked)
+CheckBold.Value = IIf(.Bold = True, vbChecked, vbUnchecked)
+CheckSplitButton.Value = IIf(.SplitButton = True, vbChecked, vbUnchecked)
+CheckCheckBox.Value = IIf(.CheckBox = True, vbChecked, vbUnchecked)
+CheckChecked.Value = IIf(.Checked = True, vbChecked, vbUnchecked)
+End With
+FreezeChanged = False
+End With
+End Sub
+
+Private Sub CommandBack_Click()
+If PropertyPage.SelectedControls.Count <> 1 Then Exit Sub
+If CurrIndex > 1 Then
+    If PropertyPage.Changed = True Then
+        If Not ApplyCurrentColumn() Then Exit Sub
+    End If
+    CurrIndex = CurrIndex - 1
+    Call LoadColumnFields(CurrIndex)
+    PropertyPage.Changed = False
+End If
+Call ApplyControlStates
+End Sub
+
+Private Sub CommandNext_Click()
+If PropertyPage.SelectedControls.Count <> 1 Then Exit Sub
+With PropertyPage.SelectedControls(0)
+If CurrIndex < .ColumnHeaders.Count Then
+    If PropertyPage.Changed = True Then
+        If Not ApplyCurrentColumn() Then Exit Sub
+    End If
+    CurrIndex = CurrIndex + 1
+    Call LoadColumnFields(CurrIndex)
+    PropertyPage.Changed = False
+End If
+End With
+Call ApplyControlStates
+End Sub
+
+Private Sub CommandInsert_Click()
+If PropertyPage.SelectedControls.Count <> 1 Then Exit Sub
+If PropertyPage.Changed = True Then
+    If Not ApplyCurrentColumn() Then Exit Sub
+End If
+CurrIndex = CurrIndex + 1
+With PropertyPage.SelectedControls(0)
+.ColumnHeaders.Add CurrIndex, , "Column " & CStr(CurrIndex)
+End With
+Call LoadColumnFields(CurrIndex)
+PropertyPage.Changed = True
+Call ApplyControlStates
+End Sub
+
+Private Sub CommandRemove_Click()
+If PropertyPage.SelectedControls.Count <> 1 Then Exit Sub
+With PropertyPage.SelectedControls(0)
+If CurrIndex > 0 And CurrIndex <= .ColumnHeaders.Count Then
+    .ColumnHeaders.Remove CurrIndex
+    CurrIndex = CurrIndex - 1
+    If .ColumnHeaders.Count >= 1 Then
+        If CurrIndex = 0 Then CurrIndex = 1
+        If CurrIndex > .ColumnHeaders.Count Then CurrIndex = .ColumnHeaders.Count
+        Call LoadColumnFields(CurrIndex)
+    Else
+        CurrIndex = 0
+        TextIndex.Text = "0 of 0"
+    End If
+    PropertyPage.Changed = True
+    Call ApplyControlStates
+End If
+End With
+End Sub
+
+Private Sub TextText_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextKey_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextTag_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextToolTipText_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextColWidth_GotFocus()
+If TextColWidth.SelStart = 0 Then TextColWidth.SelLength = Len(TextColWidth.Text)
+End Sub
+
+Private Sub TextColWidth_LostFocus()
+TextColWidth.SelStart = 0
+End Sub
+
+Private Sub TextColWidth_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextColWidth_Validate(Cancel As Boolean)
+Dim Dummy As Single
+If Not TryParseNonNegSingle(TextColWidth.Text, Dummy) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+    If CurrIndex > 0 And PropertyPage.SelectedControls.Count = 1 Then
+        TextColWidth.Text = CStr(PropertyPage.SelectedControls(0).ColumnHeaders(CurrIndex).Width)
+    Else
+        TextColWidth.Text = "0"
+    End If
+    If TextColWidth.Enabled = True Then TextColWidth.SetFocus
+Else
+    TextColWidth.Text = CStr(Dummy)
+End If
+End Sub
+
+Private Sub ComboAlignment_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub ComboSortArrow_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextIcon_GotFocus()
+If TextIcon.SelStart = 0 Then TextIcon.SelLength = Len(TextIcon.Text)
+End Sub
+
+Private Sub TextIcon_LostFocus()
+TextIcon.SelStart = 0
+End Sub
+
+Private Sub TextIcon_Change()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub TextIcon_Validate(Cancel As Boolean)
+Dim IconVal As Variant, LngValue As Long
+If Not ResolveIconValue(TextIcon.Text, IconVal, LngValue) Then
+    MsgBox "Invalid property value", vbCritical + vbOKOnly
+    Cancel = True
+    If CurrIndex > 0 And PropertyPage.SelectedControls.Count = 1 Then
+        TextIcon.Text = CStr(PropertyPage.SelectedControls(0).ColumnHeaders(CurrIndex).Icon)
+    Else
+        TextIcon.Text = "0"
+    End If
+    If TextIcon.Enabled = True Then TextIcon.SetFocus
+ElseIf VarType(IconVal) <> vbString Then
+    TextIcon.Text = CStr(LngValue)
+End If
+End Sub
+
+Private Sub CheckIconOnRight_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckResizable_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckBold_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckSplitButton_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckCheckBox_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub CheckChecked_Click()
+If FreezeChanged = True Then Exit Sub
+PropertyPage.Changed = True
+End Sub
+
+Private Sub ApplyControlStates()
+Dim HasCol As Boolean, SingleSel As Boolean, ColCount As Long
+SingleSel = CBool(PropertyPage.SelectedControls.Count = 1)
+If SingleSel = True Then ColCount = PropertyPage.SelectedControls(0).ColumnHeaders.Count
+HasCol = CBool(SingleSel = True And ColCount > 0 And CurrIndex > 0)
+FreezeChanged = True
+CommandInsert.Enabled = SingleSel
+If HasCol = True Then
+    CommandBack.Enabled = CBool(CurrIndex > 1)
+    CommandNext.Enabled = CBool(CurrIndex < ColCount)
+    CommandRemove.Enabled = True
+    TextText.BackColor = vbWindowBackground
+    TextText.Enabled = True
+    TextKey.BackColor = vbWindowBackground
+    TextKey.Enabled = True
+    TextTag.BackColor = vbWindowBackground
+    TextTag.Enabled = True
+    TextToolTipText.BackColor = vbWindowBackground
+    TextToolTipText.Enabled = True
+    TextColWidth.BackColor = vbWindowBackground
+    TextColWidth.Enabled = True
+    ComboAlignment.Enabled = True
+    ComboSortArrow.Enabled = True
+    TextIcon.BackColor = vbWindowBackground
+    TextIcon.Enabled = True
+    CheckIconOnRight.Enabled = True
+    CheckResizable.Enabled = True
+    CheckBold.Enabled = True
+    CheckSplitButton.Enabled = True
+    CheckCheckBox.Enabled = True
+    CheckChecked.Enabled = True
+Else
+    CommandBack.Enabled = False
+    CommandNext.Enabled = False
+    CommandRemove.Enabled = False
+    TextText.Text = vbNullString
+    TextText.BackColor = vbButtonFace
+    TextText.Enabled = False
+    TextKey.Text = vbNullString
+    TextKey.BackColor = vbButtonFace
+    TextKey.Enabled = False
+    TextTag.Text = vbNullString
+    TextTag.BackColor = vbButtonFace
+    TextTag.Enabled = False
+    TextToolTipText.Text = vbNullString
+    TextToolTipText.BackColor = vbButtonFace
+    TextToolTipText.Enabled = False
+    TextColWidth.Text = vbNullString
+    TextColWidth.BackColor = vbButtonFace
+    TextColWidth.Enabled = False
+    ComboAlignment.ListIndex = -1
+    ComboAlignment.Enabled = False
+    ComboSortArrow.ListIndex = -1
+    ComboSortArrow.Enabled = False
+    TextIcon.Text = vbNullString
+    TextIcon.BackColor = vbButtonFace
+    TextIcon.Enabled = False
+    CheckIconOnRight.Value = vbUnchecked
+    CheckIconOnRight.Enabled = False
+    CheckResizable.Value = vbUnchecked
+    CheckResizable.Enabled = False
+    CheckBold.Value = vbUnchecked
+    CheckBold.Enabled = False
+    CheckSplitButton.Value = vbUnchecked
+    CheckSplitButton.Enabled = False
+    CheckCheckBox.Value = vbUnchecked
+    CheckCheckBox.Enabled = False
+    CheckChecked.Value = vbUnchecked
+    CheckChecked.Enabled = False
+End If
+FreezeChanged = False
+End Sub
+
+Private Function TryParseNonNegSingle(ByVal Text As String, ByRef ValueOut As Single) As Boolean
+Dim S As String
+S = Trim$(Text)
+If S = vbNullString Then Exit Function
+If Not IsNumeric(S) Then Exit Function
+On Error GoTo ErrHandler
+Dim V As Single
+V = CSng(S)
+If V < 0! Then Exit Function
+ValueOut = V
+TryParseNonNegSingle = True
+ErrHandler:
+End Function
+
+Private Function ResolveIconValue(ByVal Text As String, ByRef IconValOut As Variant, ByRef LngOut As Long) As Boolean
+Dim S As String
+S = Trim$(Text)
+If S = vbNullString Or S = "0" Then
+    IconValOut = 0&
+    LngOut = 0&
+    ResolveIconValue = True
+    Exit Function
+End If
+Dim i As Long, IsDigits As Boolean
+IsDigits = True
+For i = 1 To Len(S)
+    If Mid$(S, i, 1) < "0" Or Mid$(S, i, 1) > "9" Then
+        IsDigits = False
+        Exit For
+    End If
+Next i
+If IsDigits = True Then
+    On Error GoTo ErrNum
+    LngOut = CLng(S)
+    If LngOut < 0 Then Exit Function
+    If PropertyPage.SelectedControls.Count = 1 Then
+        Call ComCtlsImlListImageIndex(PropertyPage.SelectedControls(0), PropertyPage.SelectedControls(0).ColumnHeaderIcons, LngOut, LngOut)
+    End If
+    IconValOut = LngOut
+    ResolveIconValue = True
+    Exit Function
+End If
+If PropertyPage.SelectedControls.Count <> 1 Then Exit Function
+On Error GoTo ErrNum
+Call ComCtlsImlListImageIndex(PropertyPage.SelectedControls(0), PropertyPage.SelectedControls(0).ColumnHeaderIcons, S, LngOut)
+IconValOut = S
+ResolveIconValue = True
+ErrNum:
+End Function

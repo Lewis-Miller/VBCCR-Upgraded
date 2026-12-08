@@ -2,6 +2,7 @@ Attribute VB_Name = "modTestsWave11"
 Option Explicit
 
 Private Declare Function SendMessageW Lib "user32" (ByVal hWnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
+Private Declare Function GetWindowLongW Lib "user32" (ByVal hWnd As Long, ByVal nIndex As Long) As Long
 Private Declare Function GetClassNameW Lib "user32" (ByVal hWnd As Long, ByVal lpClassName As Long, ByVal nMaxCount As Long) As Long
 Private Declare Function LoadIconW Lib "user32" (ByVal hInstance As Long, ByVal lpIconName As Long) As Long
 Private Declare Function CopyIcon Lib "user32" (ByVal hIcon As Long) As Long
@@ -17,6 +18,8 @@ Private Declare Function DeleteObject Lib "gdi32" (ByVal hObject As Long) As Lon
 Private Declare Function lstrlenW Lib "kernel32" (ByVal lpString As Long) As Long
 
 Private Const WM_SETCURSOR As Long = &H20
+Private Const GWL_STYLE As Long = (-16)
+Private Const LVS_NOCOLUMNHEADER As Long = &H4000&
 Private Const WM_NOTIFY As Long = &H4E
 Private Const HTCLIENT As Long = 1
 Private Const IDC_ARROW As Long = 32512&
@@ -907,6 +910,73 @@ Public Sub TestSuite_Wave11()
     Set vItemSaved = f.ListViewVirtual.VirtualListItems(1)
     Set itVirtSaved = f.ListViewVirtual.FindItem("VItem-2", 1, False, True)
     Set subsSaved = itSub.ListSubItems
+
+    ' 11i. ColumnHeaders PropertyBag persistence round-trip
+    Dim bagEmpty As New PropertyBag, bagCols As New PropertyBag
+    Dim cBag1 As LvwColumnHeader, cBag2 As LvwColumnHeader
+    Dim lvObj As ListView
+    Set lvObj = f.ListView2.object
+    f.ListView2.AllowColumnCheckboxes = True
+    f.ListView2.ColumnHeaders.Clear
+    lvObj.FWriteColumnHeadersToBag bagEmpty
+    f.ListView2.ColumnHeaders.Add , "tmp", "Tmp"
+    f.ListView2.ColumnHeaders.Clear
+    lvObj.FReadColumnHeadersFromBag bagEmpty
+    AssertEqualLong "Empty ColumnHeaders PropertyBag round-trip Count = 0", f.ListView2.ColumnHeaders.Count, 0&
+
+    Set cBag1 = f.ListView2.ColumnHeaders.Add(1, "kBag1", "First " & ChrW$(&H2605), 1800, LvwColumnHeaderAlignmentRight)
+    cBag1.Tag = "tag1"
+    cBag1.ToolTipText = "tip1"
+    cBag1.IconOnRight = True
+    cBag1.Resizable = False
+    cBag1.Bold = True
+    cBag1.SplitButton = True
+    cBag1.CheckBox = True
+    cBag1.Checked = True
+    cBag1.SortArrow = LvwColumnHeaderSortArrowUp
+    Set cBag2 = f.ListView2.ColumnHeaders.Add(2, "kBag2", "Second", 1200, LvwColumnHeaderAlignmentCenter)
+    cBag2.Tag = "tag2"
+    cBag2.ToolTipText = "tip2"
+    cBag2.SortArrow = LvwColumnHeaderSortArrowDown
+    lvObj.FWriteColumnHeadersToBag bagCols
+    f.ListView2.ColumnHeaders.Clear
+    AssertEqualLong "ColumnHeaders cleared before PropertyBag load", f.ListView2.ColumnHeaders.Count, 0&
+    lvObj.FReadColumnHeadersFromBag bagCols
+    AssertEqualLong "ColumnHeaders PropertyBag round-trip Count = 2", f.ListView2.ColumnHeaders.Count, 2&
+    AssertEqualStr "Bag Col(1).Text Unicode", f.ListView2.ColumnHeaders(1).Text, "First " & ChrW$(&H2605)
+    AssertEqualStr "Bag Col(1).Key", f.ListView2.ColumnHeaders(1).Key, "kBag1"
+    AssertEqualStr "Bag Col(1).Tag", CStr(f.ListView2.ColumnHeaders(1).Tag), "tag1"
+    AssertEqualStr "Bag Col(1).ToolTipText", f.ListView2.ColumnHeaders(1).ToolTipText, "tip1"
+    AssertTrue "Bag Col(1).Width ~ 1800", (Abs(f.ListView2.ColumnHeaders(1).Width - 1800) < 30)
+    AssertEqualLong "Bag Col(1).Alignment Right", CLng(f.ListView2.ColumnHeaders(1).Alignment), CLng(LvwColumnHeaderAlignmentRight)
+    AssertTrue "Bag Col(1).IconOnRight", f.ListView2.ColumnHeaders(1).IconOnRight
+    AssertTrue "Bag Col(1).Resizable = False", (f.ListView2.ColumnHeaders(1).Resizable = False)
+    AssertTrue "Bag Col(1).Bold", f.ListView2.ColumnHeaders(1).Bold
+    AssertEqualLong "Bag Col(1).SortArrow Up", CLng(f.ListView2.ColumnHeaders(1).SortArrow), CLng(LvwColumnHeaderSortArrowUp)
+    If ComCtlsSupportLevel() >= 2 Then
+        AssertTrue "Bag Col(1).SplitButton", f.ListView2.ColumnHeaders(1).SplitButton
+        AssertTrue "Bag Col(1).CheckBox", f.ListView2.ColumnHeaders(1).CheckBox
+        AssertTrue "Bag Col(1).Checked", f.ListView2.ColumnHeaders(1).Checked
+    End If
+    AssertEqualStr "Bag Col(2) lookup by key", f.ListView2.ColumnHeaders("kBag2").Text, "Second"
+    AssertEqualLong "Bag Col(2).Alignment Center", CLng(f.ListView2.ColumnHeaders(2).Alignment), CLng(LvwColumnHeaderAlignmentCenter)
+    AssertEqualLong "Bag Col(2).SortArrow Down", CLng(f.ListView2.ColumnHeaders(2).SortArrow), CLng(LvwColumnHeaderSortArrowDown)
+    Set cBag1 = Nothing
+    Set cBag2 = Nothing
+    Set lvObj = Nothing
+
+    ' ColumnHeaders View / HideColumnHeaders toggle regression checks
+    f.ListView2.View = LvwViewReport
+    AssertTrue "ListView2 Report View creates header handle", (f.ListView2.hWndHeader <> 0)
+    AssertTrue "ListView2 Col(1).Width preserved in Report View", (Abs(f.ListView2.ColumnHeaders(1).Width - 1800) < 30)
+    f.ListView2.View = LvwViewList
+    f.ListView2.View = LvwViewReport
+    AssertEqualLong "ListView2 ColumnHeaders.Count preserved across View switch", f.ListView2.ColumnHeaders.Count, 2&
+    AssertTrue "ListView2 Col(1).Width preserved across View switch", (Abs(f.ListView2.ColumnHeaders(1).Width - 1800) < 30)
+    f.ListView2.HideColumnHeaders = True
+    AssertTrue "ListView2 HideColumnHeaders True sets LVS_NOCOLUMNHEADER", ((GetWindowLongW(f.ListView2.hWnd, GWL_STYLE) And LVS_NOCOLUMNHEADER) = LVS_NOCOLUMNHEADER)
+    f.ListView2.HideColumnHeaders = False
+    AssertTrue "ListView2 HideColumnHeaders False clears LVS_NOCOLUMNHEADER", ((GetWindowLongW(f.ListView2.hWnd, GWL_STYLE) And LVS_NOCOLUMNHEADER) = 0)
 
     ' 12. Focus IPAO + Clean Unload Teardown
     Set itUnloaded = f.ListView1.ListItems(1)

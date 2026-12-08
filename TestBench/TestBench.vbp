@@ -134,6 +134,7 @@ Class=LvwListSubItems; ..\Builds\ListView\LvwListSubItems.cls
 Class=LvwVirtualListItem; ..\Builds\ListView\LvwVirtualListItem.cls
 Class=LvwVirtualListItems; ..\Builds\ListView\LvwVirtualListItems.cls
 PropertyPage=..\Builds\ListView\PPListViewGeneral.pag
+PropertyPage=..\Builds\ListView\PPListViewColumnHeaders.pag
 PropertyPage=..\Builds\ListView\PPListViewImageLists.pag
 PropertyPage=..\Builds\ListView\PPListViewSorting.pag
 UserControl=..\Builds\ScrollBar\ScrollBar.ctl

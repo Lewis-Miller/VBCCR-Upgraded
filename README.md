@@ -32,7 +32,9 @@ All four new controls can be explored interactively in [`Demo/ComCtlsDemo.vbp`](
 - **Unconditional Teardown & Handle Leak Prevention:** Every control's `Destroy*` routine runs unconditionally (never bailing early on `Handle = 0`), detaching all subclassed HWNDs, stopping timers, releasing `hIMC`, detaching collection shadow pointers (`FDetachAll`), and freeing cached GDI `HFONT`/`HBRUSH`/`HBITMAP`/`HTHEME` handles. `ReCreate*` preserves runtime `Tag` object references, selection, and buddy state.
 - **Collection & Item Object Safety:** Collection classes (`CbrBands`, `ImcComboItems`, `ImlListImages`, `LlbLinks`, `Lvw*`, `SbrPanels`, `TbsTabs`, `TbrButtons`, `TbrButtonMenus`, `TvwNodes`) guard `ShadowObjectPointer <> 0`, validate before mutating native ComCtl state, roll back on failure, and expose `IsAttached`/`FDetach`/`FDetachAll`. Circular `Tag` assignments raise `Err 35700`, and detached object setters raise `Err 380`.
 - **Win32 Message & UTF-16 Buffer Safety:** `WM_NOTIFY`, `WM_DRAWITEM`, `WM_MEASUREITEM`, and `WM_STYLECHANGED`/`WM_STYLECHANGING` handlers guard `If lParam = 0 Then Exit Function` before `CopyMemory`. Callback string writers (`LVN_GETDISPINFO`, `LVN_GETINFOTIP`, `TBN_GETINFOTIP`, `TVN_GETINFOTIP`, `TTN_GETDISPINFO`) validate `.cchTextMax` and write 2-byte UTF-16 NULs safely.
-- **Automated Regression Test Suite (`TestBench`):** Includes `TestBench\TestBench.vbp` (compiling against only the 5-file core without `Common.bas`, `VisualStyles.bas`, or `CommonDialog.cls`), exercising all foundation modules and all 37 controls across 19 automated test suites (**1,783 checks passing, 0 failures** via `TestBench.exe /autorun`).
+- **ListView Column Headers & Design Preview:** Added `PPListViewColumnHeaders.pag` for design-time column config, `PropertyBag` persistence, and live header rendering when `View = LvwViewReport`
+- **Known MS Font Page Bug:** Microsoft's built-in `StandardFont` Property Page (`msstkprp.dll`) ignores Font Size edits on Apply -- change Font via the Properties Window (`F4`) `Font` (`...`) dialog instead
+- **Automated Regression Test Suite (`TestBench`):** Includes `TestBench\TestBench.vbp` (compiling against only the 5-file core without `Common.bas`, `VisualStyles.bas`, or `CommonDialog.cls`), exercising all foundation modules and all 37 controls across 19 automated test suites (**1,829 checks passing, 0 failures** via `TestBench.exe /autorun`).
 
 ---
 
@@ -99,7 +101,7 @@ Add the **5-file core** above plus the files listed for each control:
 | 15 | `LabelW` | `Builds\LabelW\` | `LabelW.ctl` |
 | 16 | `LinkLabel` | `Builds\LinkLabel\` | `LinkLabel.ctl`, `LlbLink.cls`, `LlbLinks.cls`, `PPLinkLabelGeneral.pag` |
 | 17 | `ListBoxW` | `Builds\ListBoxW\` | `ListBoxW.ctl` |
-| 18 | `ListView` | `Builds\ListView\` | `ListView.ctl`, **`ListViewBase.bas`**, `LvwColumnHeader.cls`, `LvwColumnHeaders.cls`, `LvwGroup.cls`, `LvwGroups.cls`, `LvwListItem.cls`, `LvwListItems.cls`, `LvwListSubItem.cls`, `LvwListSubItems.cls`, `LvwVirtualListItem.cls`, `LvwVirtualListItems.cls`, `PPListViewGeneral.pag`, `PPListViewImageLists.pag`, `PPListViewSorting.pag` |
+| 18 | `ListView` | `Builds\ListView\` | `ListView.ctl`, **`ListViewBase.bas`**, `LvwColumnHeader.cls`, `LvwColumnHeaders.cls`, `LvwGroup.cls`, `LvwGroups.cls`, `LvwListItem.cls`, `LvwListItems.cls`, `LvwListSubItem.cls`, `LvwListSubItems.cls`, `LvwVirtualListItem.cls`, `LvwVirtualListItems.cls`, `PPListViewColumnHeaders.pag`, `PPListViewGeneral.pag`, `PPListViewImageLists.pag`, `PPListViewSorting.pag` |
 | 19 | `MCIWnd` | `Builds\MCIWnd\` | `MCIWnd.ctl` |
 | 20 | `MonthView` | `Builds\MonthView\` | `MonthView.ctl`, `PPMonthViewGeneral.pag` |
 | 21 | `OptionButtonW` | `Builds\OptionButtonW\` | `OptionButtonW.ctl` |
