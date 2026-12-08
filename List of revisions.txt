@@ -10,7 +10,9 @@ Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-J
 
 - Control fixes & IDE notes:
 
-  - (FrameW, CheckBoxW, OptionButtonW, CommandButtonW, LinkLabel, CommandLink, Slider, ToolBar): fixed transparent/drag background artifacts on move, made FrameW honor Transparent = True in design mode, restored FrameW.BorderStyle dropdown enum, and added UseThemeForeColor (default False) so ForeColor applies under Visual Styles
+  - (FrameW, CheckBoxW, OptionButtonW, CommandButtonW, CommandLink, LinkLabel, Slider, ToolBar, GDIPictureBox, ToggleSwitch): made Transparent = True match the parent container's BackColor in the Form Designer without grid-dot drag artifacts, fixed transparent background artifacts on move, restored FrameW.BorderStyle dropdown enum, added UseThemeForeColor (default False) so ForeColor applies under Visual Styles, and preserved BackColor, ForeColor, and Transparent when toggling Appearance between 3D and Flat on FrameW, CheckBoxW, OptionButtonW, and CommandButtonW
+
+  - (modSubclass, CheckBoxW, OptionButtonW, CommandButtonW, CoolBar, FontCombo, ListBoxW, StatusBar, TabStrip, ToolBar, VirtualCombo): fixed design-mode subclassing in the VB6 IDE so custom drawing (including UseThemeForeColor = False with VisualStyles = True) and design-time painting work live in the Form Designer without affecting IDE Stop safety
 
   - (CoolBar, RichTextBox): fixed Error 438 when assigning band child controls in the CoolBar Bands property page and restored BorderStyle dropdown enums on both controls
 

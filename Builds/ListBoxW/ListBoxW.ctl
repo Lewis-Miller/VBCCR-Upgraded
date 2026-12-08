@@ -1582,7 +1582,7 @@ Private Sub CreateListBox()
             SendMessage ListBoxHandle, LB_SETCURSEL, -1, ByVal 0&
         End If
         If PropStyle <> LstStyleStandard Then
-            Call SubclassAttach(UserControl.hWnd, Me, 3)
+            Call SubclassAttach(UserControl.hWnd, Me, 3, True)
             Me.Refresh
         End If
     End If

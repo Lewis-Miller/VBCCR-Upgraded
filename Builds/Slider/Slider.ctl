@@ -295,6 +295,7 @@ Private PropShowTip As Boolean
 Private PropTipSide As SldTipSideConstants
 Private PropSelectRange As Boolean
 Private PropSelStart As Long, PropSelLength As Long
+Private PropBackColor As OLE_COLOR
 Private PropTransparent As Boolean
 Private PropHideThumb As Boolean
 Private PropReversed As Boolean
@@ -386,6 +387,7 @@ PropTickStyle = SldTickStyleBottomRight
 PropSelectRange = False
 PropSelStart = 0
 PropSelLength = 0
+PropBackColor = vbButtonFace
 PropTransparent = False
 PropHideThumb = False
 PropReversed = False
@@ -429,6 +431,7 @@ PropReversed = .ReadProperty("Reversed", False)
 PropDrawMode = .ReadProperty("DrawMode", SldDrawModeNormal)
 End With
 Call CreateSlider
+Call SyncDesignTransparentBackColor
 End Sub
 
 Private Sub UserControl_WriteProperties(PropBag As PropertyBag)
@@ -461,6 +464,32 @@ With PropBag
 .WriteProperty "Reversed", PropReversed, False
 .WriteProperty "DrawMode", PropDrawMode, SldDrawModeNormal
 End With
+End Sub
+
+Private Sub UserControl_AmbientChanged(PropertyName As String)
+If SliderDesignMode = True And PropTransparent = True Then
+    If PropertyName = "BackColor" Or PropertyName = vbNullString Then
+        Call SyncDesignTransparentBackColor
+        Me.Refresh
+    End If
+End If
+End Sub
+
+Private Sub UserControl_Show()
+If SliderDesignMode = True And PropTransparent = True Then
+    Call SyncDesignTransparentBackColor
+    Me.Refresh
+End If
+End Sub
+
+Private Sub SyncDesignTransparentBackColor()
+If SliderDesignMode = True Then
+    If PropTransparent = True Then
+        UserControl.BackColor = ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)
+    Else
+        UserControl.BackColor = PropBackColor
+    End If
+End If
 End Sub
 
 Private Sub UserControl_OLECompleteDrag(Effect As Long)
@@ -710,11 +739,12 @@ End Property
 Public Property Get BackColor() As OLE_COLOR
 Attribute BackColor.VB_Description = "Returns/sets the background color used to display text and graphics in an object."
 Attribute BackColor.VB_UserMemId = -501
-BackColor = UserControl.BackColor
+BackColor = PropBackColor
 End Property
 
 Public Property Let BackColor(ByVal Value As OLE_COLOR)
-UserControl.BackColor = Value
+PropBackColor = Value
+If SliderDesignMode = False Or PropTransparent = False Then UserControl.BackColor = PropBackColor
 If SliderHandle <> 0 Then Call ReCreateSlider
 UserControl.PropertyChanged "BackColor"
 End Property
@@ -1292,12 +1322,13 @@ UserControl.PropertyChanged "SelLength"
 End Property
 
 Public Property Get Transparent() As Boolean
-Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency. This property is ignored at design time."
+Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency."
 Transparent = PropTransparent
 End Property
 
 Public Property Let Transparent(ByVal Value As Boolean)
 PropTransparent = Value
+Call SyncDesignTransparentBackColor
 If SliderHandle <> 0 Then Call ReCreateSlider
 UserControl.PropertyChanged "Transparent"
 End Property

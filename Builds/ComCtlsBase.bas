@@ -1529,3 +1529,36 @@ Public Sub RenderPicture(ByVal Picture As IPicture, ByVal hDC As Long, ByVal X A
         End If
     End With
 End Sub
+
+Public Function ComCtlsDesignContainerBackColor(ByVal ExtenderObj As Object, ByVal FallbackColor As OLE_COLOR) As OLE_COLOR
+    ComCtlsDesignContainerBackColor = FallbackColor
+    On Error Resume Next
+    Dim Cont As Object
+    If Not ExtenderObj Is Nothing Then Set Cont = ExtenderObj.Container
+    Dim Depth As Long
+    Do While Not Cont Is Nothing And Depth < 16
+        Depth = Depth + 1
+        Dim IsTrans As Boolean
+        IsTrans = False
+        Err.Clear
+        IsTrans = CBool(Cont.Transparent)
+        If Err.Number = 0 And IsTrans = True Then
+            Dim NextCont As Object
+            Set NextCont = Nothing
+            Err.Clear
+            Set NextCont = Cont.Container
+            If Err.Number = 0 And Not NextCont Is Nothing Then
+                Set Cont = NextCont
+            Else
+                Exit Do
+            End If
+        Else
+            Err.Clear
+            Dim Clr As OLE_COLOR
+            Clr = Cont.BackColor
+            If Err.Number = 0 Then ComCtlsDesignContainerBackColor = Clr
+            Exit Do
+        End If
+    Loop
+    On Error GoTo 0
+End Function

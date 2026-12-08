@@ -378,6 +378,7 @@ Private PropTextAlignment As VBRUN.AlignmentConstants
 Private PropPushLike As Boolean
 Private PropPicture As IPictureDisp
 Private PropWordWrap As Boolean
+Private PropBackColor As OLE_COLOR
 Private PropTransparent As Boolean
 Private PropUseThemeForeColor As Boolean
 Private PropVerticalAlignment As CCVerticalAlignmentConstants
@@ -547,6 +548,7 @@ If PropRightToLeft = False Then PropTextAlignment = vbLeftJustify Else PropTextA
 PropPushLike = False
 Set PropPicture = Nothing
 PropWordWrap = True
+PropBackColor = vbButtonFace
 PropTransparent = False
 PropUseThemeForeColor = False
 PropVerticalAlignment = CCVerticalAlignmentCenter
@@ -601,6 +603,7 @@ PropMaskColor = .ReadProperty("MaskColor", &HC0C0C0)
 PropDrawMode = .ReadProperty("DrawMode", ChkDrawModeNormal)
 End With
 Call CreateCheckBox
+Call SyncDesignTransparentBackColor
 If Not PropImageListName = "(None)" Then TimerImageList.Enabled = True
 End Sub
 
@@ -638,6 +641,32 @@ With PropBag
 .WriteProperty "MaskColor", PropMaskColor, &HC0C0C0
 .WriteProperty "DrawMode", PropDrawMode, ChkDrawModeNormal
 End With
+End Sub
+
+Private Sub UserControl_AmbientChanged(PropertyName As String)
+If CheckBoxDesignMode = True And PropTransparent = True Then
+    If PropertyName = "BackColor" Or PropertyName = vbNullString Then
+        Call SyncDesignTransparentBackColor
+        Me.Refresh
+    End If
+End If
+End Sub
+
+Private Sub UserControl_Show()
+If CheckBoxDesignMode = True And PropTransparent = True Then
+    Call SyncDesignTransparentBackColor
+    Me.Refresh
+End If
+End Sub
+
+Private Sub SyncDesignTransparentBackColor()
+If CheckBoxDesignMode = True Then
+    If PropTransparent = True Then
+        UserControl.BackColor = ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)
+    Else
+        UserControl.BackColor = PropBackColor
+    End If
+End If
 End Sub
 
 Private Sub UserControl_OLECompleteDrag(Effect As Long)
@@ -933,6 +962,11 @@ If PrevForeColor = vbButtonText Or PrevForeColor = vbWindowText Then
 Else
     UserControl.ForeColor = PrevForeColor
 End If
+If CheckBoxDesignMode = True And PropTransparent = True Then
+    Call SyncDesignTransparentBackColor
+Else
+    UserControl.BackColor = PropBackColor
+End If
 If CheckBoxHandle <> 0 Then
     Dim dwStyle As Long
     dwStyle = GetWindowLong(CheckBoxHandle, GWL_STYLE)
@@ -952,11 +986,12 @@ End Property
 Public Property Get BackColor() As OLE_COLOR
 Attribute BackColor.VB_Description = "Returns/sets the background color used to display text and graphics in an object."
 Attribute BackColor.VB_UserMemId = -501
-BackColor = UserControl.BackColor
+BackColor = PropBackColor
 End Property
 
 Public Property Let BackColor(ByVal Value As OLE_COLOR)
-UserControl.BackColor = Value
+PropBackColor = Value
+If CheckBoxDesignMode = False Or PropTransparent = False Then UserControl.BackColor = PropBackColor
 Me.Refresh
 UserControl.PropertyChanged "BackColor"
 End Property
@@ -1470,12 +1505,13 @@ UserControl.PropertyChanged "WordWrap"
 End Property
 
 Public Property Get Transparent() As Boolean
-Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency. This property is ignored at design time."
+Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency."
 Transparent = PropTransparent
 End Property
 
 Public Property Let Transparent(ByVal Value As Boolean)
 PropTransparent = Value
+Call SyncDesignTransparentBackColor
 Me.Refresh
 UserControl.PropertyChanged "Transparent"
 End Property
@@ -1664,10 +1700,8 @@ If CheckBoxHandle <> 0 Then
         Call SubclassAttach(CheckBoxHandle, Me, 1)
         Call SubclassAttach(UserControl.hWnd, Me, 2)
     Else
-        If PropStyle = vbButtonGraphical Then
-            Call SubclassAttach(UserControl.hWnd, Me, 3)
-            Me.Refresh
-        End If
+        Call SubclassAttach(UserControl.hWnd, Me, 3, True)
+        Me.Refresh
     End If
 End If
 End Sub
@@ -2137,7 +2171,7 @@ Select Case wMsg
         End If
     Case WM_CTLCOLORSTATIC, WM_CTLCOLORBTN
         WindowProcUserControl = SubclassDefault(hWnd, wMsg, wParam, lParam)
-        If PropTransparent = True Then
+        If PropTransparent = True And CheckBoxDesignMode = False Then
             SetBkMode wParam, 1
             Dim hDCBmp As Long
             Dim hBmp As Long, hBmpOld As Long

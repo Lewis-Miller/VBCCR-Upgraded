@@ -289,6 +289,7 @@ Private PropHotTracking As Boolean
 Private PropUnderlineHot As Boolean
 Private PropUnderlineCold As Boolean
 Private PropUseMnemonic As Boolean
+Private PropBackColor As OLE_COLOR
 Private PropTransparent As Boolean
 Private PropShowTips As Boolean
 
@@ -382,6 +383,7 @@ PropHotTracking = False
 PropUnderlineHot = True
 PropUnderlineCold = True
 PropUseMnemonic = True
+PropBackColor = vbButtonFace
 PropTransparent = False
 PropShowTips = False
 Call CreateLinkLabel
@@ -421,6 +423,7 @@ PropTransparent = .ReadProperty("Transparent", False)
 PropShowTips = .ReadProperty("ShowTips", False)
 End With
 Call CreateLinkLabel
+Call SyncDesignTransparentBackColor
 End Sub
 
 Private Sub UserControl_WriteProperties(PropBag As PropertyBag)
@@ -446,6 +449,32 @@ With PropBag
 .WriteProperty "Transparent", PropTransparent, False
 .WriteProperty "ShowTips", PropShowTips, False
 End With
+End Sub
+
+Private Sub UserControl_AmbientChanged(PropertyName As String)
+If LinkLabelDesignMode = True And PropTransparent = True Then
+    If PropertyName = "BackColor" Or PropertyName = vbNullString Then
+        Call SyncDesignTransparentBackColor
+        Me.Refresh
+    End If
+End If
+End Sub
+
+Private Sub UserControl_Show()
+If LinkLabelDesignMode = True And PropTransparent = True Then
+    Call SyncDesignTransparentBackColor
+    Me.Refresh
+End If
+End Sub
+
+Private Sub SyncDesignTransparentBackColor()
+If LinkLabelDesignMode = True Then
+    If PropTransparent = True Then
+        UserControl.BackColor = ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)
+    Else
+        UserControl.BackColor = PropBackColor
+    End If
+End If
 End Sub
 
 Private Sub UserControl_Paint()
@@ -745,11 +774,12 @@ End Property
 Public Property Get BackColor() As OLE_COLOR
 Attribute BackColor.VB_Description = "Returns/sets the background color used to display text and graphics in an object."
 Attribute BackColor.VB_UserMemId = -501
-BackColor = UserControl.BackColor
+BackColor = PropBackColor
 End Property
 
 Public Property Let BackColor(ByVal Value As OLE_COLOR)
-UserControl.BackColor = Value
+PropBackColor = Value
+If LinkLabelDesignMode = False Or PropTransparent = False Then UserControl.BackColor = PropBackColor
 Me.Refresh
 UserControl.PropertyChanged "BackColor"
 End Property
@@ -997,12 +1027,13 @@ UserControl.PropertyChanged "UseMnemonic"
 End Property
 
 Public Property Get Transparent() As Boolean
-Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency. This property is ignored at design time."
+Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency."
 Transparent = PropTransparent
 End Property
 
 Public Property Let Transparent(ByVal Value As Boolean)
 PropTransparent = Value
+Call SyncDesignTransparentBackColor
 Me.Refresh
 UserControl.PropertyChanged "Transparent"
 End Property

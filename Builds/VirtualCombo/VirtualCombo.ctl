@@ -1449,9 +1449,9 @@ If VirtualComboDesignMode = False Then
 Else
     If VirtualComboHandle <> 0 Then
         If VirtualComboListBackColorBrush = 0 Then VirtualComboListBackColorBrush = CreateSolidBrush(WinColor(PropListBackColor))
-        Call SubclassAttach(VirtualComboHandle, Me, 5)
+        Call SubclassAttach(VirtualComboHandle, Me, 5, True)
     End If
-    Call SubclassAttach(UserControl.hWnd, Me, 6)
+    Call SubclassAttach(UserControl.hWnd, Me, 6, True)
     If PropStyle = VcbStyleDropDownList Then
         If VirtualComboHandle <> 0 And VirtualComboListHandle <> 0 Then
             SendMessage VirtualComboListHandle, LB_SETCOUNT, 1, ByVal 0&

@@ -231,6 +231,7 @@ Private PropImageListName As String, PropImageListInit As Boolean
 Private PropCaption As String
 Private PropHint As String
 Private PropPicture As IPictureDisp
+Private PropBackColor As OLE_COLOR
 Private PropTransparent As Boolean
 
 Private Sub IObjectSafety_GetInterfaceSafetyOptions(ByRef riid As OLEGuids.OLECLSID, ByRef pdwSupportedOptions As Long, ByRef pdwEnabledOptions As Long)
@@ -368,6 +369,7 @@ PropImageListName = "(None)"
 PropCaption = Ambient.DisplayName
 PropHint = vbNullString
 Set PropPicture = Nothing
+PropBackColor = vbButtonFace
 PropTransparent = False
 Call CreateCommandLink
 If CommandLinkHandle = 0 And ComCtlsSupportLevel() <= 1 And CommandLinkDesignMode = True Then
@@ -404,6 +406,7 @@ Set PropPicture = .ReadProperty("Picture", Nothing)
 PropTransparent = .ReadProperty("Transparent", False)
 End With
 Call CreateCommandLink
+Call SyncDesignTransparentBackColor
 If Not PropImageListName = "(None)" Then TimerImageList.Enabled = True
 End Sub
 
@@ -495,7 +498,29 @@ Select Case PropertyName
                 End If
             End If
         End If
+    Case "BackColor", vbNullString
+        If CommandLinkDesignMode = True And PropTransparent = True Then
+            Call SyncDesignTransparentBackColor
+            Me.Refresh
+        End If
 End Select
+End Sub
+
+Private Sub UserControl_Show()
+If CommandLinkDesignMode = True And PropTransparent = True Then
+    Call SyncDesignTransparentBackColor
+    Me.Refresh
+End If
+End Sub
+
+Private Sub SyncDesignTransparentBackColor()
+If CommandLinkDesignMode = True Then
+    If PropTransparent = True Then
+        UserControl.BackColor = ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)
+    Else
+        UserControl.BackColor = PropBackColor
+    End If
+End If
 End Sub
 
 Private Sub UserControl_Resize()
@@ -749,11 +774,12 @@ End Property
 Public Property Get BackColor() As OLE_COLOR
 Attribute BackColor.VB_Description = "Returns/sets the background color used to display text and graphics in an object."
 Attribute BackColor.VB_UserMemId = -501
-BackColor = UserControl.BackColor
+BackColor = PropBackColor
 End Property
 
 Public Property Let BackColor(ByVal Value As OLE_COLOR)
-UserControl.BackColor = Value
+PropBackColor = Value
+If CommandLinkDesignMode = False Or PropTransparent = False Then UserControl.BackColor = PropBackColor
 Me.Refresh
 UserControl.PropertyChanged "BackColor"
 End Property
@@ -1078,12 +1104,13 @@ UserControl.PropertyChanged "Picture"
 End Property
 
 Public Property Get Transparent() As Boolean
-Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency. This property is ignored at design time."
+Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency."
 Transparent = PropTransparent
 End Property
 
 Public Property Let Transparent(ByVal Value As Boolean)
 PropTransparent = Value
+Call SyncDesignTransparentBackColor
 Me.Refresh
 UserControl.PropertyChanged "Transparent"
 End Property

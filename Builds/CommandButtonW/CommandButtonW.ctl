@@ -414,6 +414,7 @@ Private PropVerticalAlignment As CCVerticalAlignmentConstants
 Private PropPicture As IPictureDisp
 Private PropPictureAndCaption As Boolean
 Private PropWordWrap As Boolean
+Private PropBackColor As OLE_COLOR
 Private PropTransparent As Boolean
 Private PropUseThemeForeColor As Boolean
 Private PropSplitButton As Boolean
@@ -565,6 +566,7 @@ Private Sub UserControl_InitProperties()
     Set PropPicture = Nothing
     PropPictureAndCaption = False
     PropWordWrap = True
+    PropBackColor = vbButtonFace
     PropTransparent = False
     PropUseThemeForeColor = False
     PropSplitButton = False
@@ -624,6 +626,7 @@ Private Sub UserControl_ReadProperties(PropBag As PropertyBag)
         PropDrawMode = .ReadProperty("DrawMode", CmdDrawModeNormal)
     End With
     Call CreateCommandButton
+    Call SyncDesignTransparentBackColor
     If Not PropImageListName = "(None)" Then TimerImageList.Enabled = True
 End Sub
 
@@ -724,7 +727,29 @@ Private Sub UserControl_AmbientChanged(PropertyName As String)
                     Me.Refresh
                 End If
             End If
+        Case "BackColor", vbNullString
+            If CommandButtonDesignMode = True And PropTransparent = True Then
+                Call SyncDesignTransparentBackColor
+                Me.Refresh
+            End If
     End Select
+End Sub
+
+Private Sub UserControl_Show()
+    If CommandButtonDesignMode = True And PropTransparent = True Then
+        Call SyncDesignTransparentBackColor
+        Me.Refresh
+    End If
+End Sub
+
+Private Sub SyncDesignTransparentBackColor()
+    If CommandButtonDesignMode = True Then
+        If PropTransparent = True Then
+            UserControl.BackColor = ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)
+        Else
+            UserControl.BackColor = PropBackColor
+        End If
+    End If
 End Sub
 
 Private Sub UserControl_Resize()
@@ -952,12 +977,24 @@ Public Property Get Appearance() As CCAppearanceConstants
 End Property
 
 Public Property Let Appearance(ByVal Value As CCAppearanceConstants)
+    Dim PrevForeColor As OLE_COLOR
+    PrevForeColor = UserControl.ForeColor
     Select Case Value
         Case CCAppearanceFlat, CCAppearance3D
             UserControl.Appearance = Value
         Case Else
             Err.Raise 380
     End Select
+    If PrevForeColor = vbButtonText Or PrevForeColor = vbWindowText Then
+        UserControl.ForeColor = IIf(UserControl.Appearance = CCAppearanceFlat, vbWindowText, vbButtonText)
+    Else
+        UserControl.ForeColor = PrevForeColor
+    End If
+    If CommandButtonDesignMode = True And PropTransparent = True Then
+        Call SyncDesignTransparentBackColor
+    Else
+        UserControl.BackColor = PropBackColor
+    End If
     If CommandButtonHandle <> 0 Then
         Dim dwStyle As Long
         dwStyle = GetWindowLong(CommandButtonHandle, GWL_STYLE)
@@ -976,11 +1013,12 @@ End Property
 
 Public Property Get BackColor() As OLE_COLOR
     Attribute BackColor.VB_UserMemId = -501
-    BackColor = UserControl.BackColor
+    BackColor = PropBackColor
 End Property
 
 Public Property Let BackColor(ByVal Value As OLE_COLOR)
-    UserControl.BackColor = Value
+    PropBackColor = Value
+    If CommandButtonDesignMode = False Or PropTransparent = False Then UserControl.BackColor = PropBackColor
     Me.Refresh
     UserControl.PropertyChanged "BackColor"
 End Property
@@ -1434,6 +1472,7 @@ End Property
 
 Public Property Let Transparent(ByVal Value As Boolean)
     PropTransparent = Value
+    Call SyncDesignTransparentBackColor
     Me.Refresh
     UserControl.PropertyChanged "Transparent"
 End Property
@@ -1737,10 +1776,8 @@ Private Sub CreateCommandButton()
             Call SubclassAttach(CommandButtonHandle, Me, 1)
             Call SubclassAttach(UserControl.hWnd, Me, 2)
         Else
-            If PropStyle = vbButtonGraphical Then
-                Call SubclassAttach(UserControl.hWnd, Me, 3)
-                Me.Refresh
-            End If
+            Call SubclassAttach(UserControl.hWnd, Me, 3, True)
+            Me.Refresh
         End If
     End If
 End Sub
@@ -2203,7 +2240,7 @@ Private Function WindowProcUserControl(ByVal hWnd As Long, ByVal wMsg As Long, B
             End If
         Case WM_CTLCOLORSTATIC, WM_CTLCOLORBTN
             WindowProcUserControl = SubclassDefault(hWnd, wMsg, wParam, lParam)
-            If PropTransparent = True Then
+            If PropTransparent = True And CommandButtonDesignMode = False Then
                 SetBkMode wParam, 1
                 Dim hDCBmp As Long
                 Dim hBmp As Long, hBmpOld As Long

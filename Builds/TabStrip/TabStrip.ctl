@@ -1098,8 +1098,8 @@ If TabStripDesignMode = True Then
             Call SubclassDetach(TabStripHandle, Me)
             Call SubclassDetach(UserControl.hWnd, Me)
         ElseIf Value <> vbButtonFace And PropBackColor = vbButtonFace Then
-            Call SubclassAttach(TabStripHandle, Me, 3)
-            Call SubclassAttach(UserControl.hWnd, Me, 4)
+            Call SubclassAttach(TabStripHandle, Me, 3, True)
+            Call SubclassAttach(UserControl.hWnd, Me, 4, True)
         End If
     End If
 End If
@@ -1798,8 +1798,8 @@ If TabStripDesignMode = False Then
 ElseIf PropBackColor <> vbButtonFace Then
     If TabStripHandle <> 0 Then
         If TabStripBackColorBrush = 0 Then TabStripBackColorBrush = CreateSolidBrush(WinColor(PropBackColor))
-        Call SubclassAttach(TabStripHandle, Me, 3)
-        Call SubclassAttach(UserControl.hWnd, Me, 4)
+        Call SubclassAttach(TabStripHandle, Me, 3, True)
+        Call SubclassAttach(UserControl.hWnd, Me, 4, True)
     End If
 End If
 End Sub

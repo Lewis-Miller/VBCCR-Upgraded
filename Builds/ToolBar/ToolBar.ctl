@@ -1162,8 +1162,30 @@ If Count > 0 And PropWrappable = True Then
 End If
 End Sub
 
+Private Sub UserControl_AmbientChanged(PropertyName As String)
+If ToolBarDesignMode = True And PropTransparent = True Then
+    If PropertyName = "BackColor" Or PropertyName = vbNullString Then
+        Call SyncDesignTransparentBackColor
+        Me.Refresh
+    End If
+End If
+End Sub
+
 Private Sub UserControl_Show()
-If ToolBarDesignMode = True Then Call UserControl_Resize
+If ToolBarDesignMode = True Then
+    If PropTransparent = True Then Call SyncDesignTransparentBackColor
+    Call UserControl_Resize
+End If
+End Sub
+
+Private Sub SyncDesignTransparentBackColor()
+If ToolBarDesignMode = True Then
+    If PropTransparent = True Then
+        UserControl.BackColor = ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)
+    Else
+        UserControl.BackColor = PropBackColor
+    End If
+End If
 End Sub
 
 Private Sub UserControl_Terminate()
@@ -1944,7 +1966,7 @@ If ToolBarDesignMode = False Then
         ToolBarBackColorBrush = CreateSolidBrush(WinColor(PropBackColor))
     End If
 End If
-UserControl.BackColor = PropBackColor
+If ToolBarDesignMode = False Or PropTransparent = False Then UserControl.BackColor = PropBackColor
 Me.Refresh
 UserControl.PropertyChanged "BackColor"
 End Property
@@ -2335,12 +2357,13 @@ UserControl.PropertyChanged "InsertMarkColor"
 End Property
 
 Public Property Get Transparent() As Boolean
-Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency. This property is ignored at design time."
+Attribute Transparent.VB_Description = "Returns/sets a value indicating if the background is a replica of the underlying background to simulate transparency."
 Transparent = PropTransparent
 End Property
 
 Public Property Let Transparent(ByVal Value As Boolean)
 PropTransparent = Value
+Call SyncDesignTransparentBackColor
 Me.Refresh
 UserControl.PropertyChanged "Transparent"
 End Property
@@ -3283,9 +3306,13 @@ If ToolBarDesignMode = False Then
     End If
     Call SubclassAttach(UserControl.hWnd, Me, 2)
 Else
-    Call SubclassAttach(UserControl.hWnd, Me, 3)
+    Call SubclassAttach(UserControl.hWnd, Me, 3, True)
 End If
-UserControl.BackColor = PropBackColor
+If ToolBarDesignMode = True And PropTransparent = True Then
+    Call SyncDesignTransparentBackColor
+Else
+    UserControl.BackColor = PropBackColor
+End If
 End Sub
 
 Private Sub ReCreateToolBar()

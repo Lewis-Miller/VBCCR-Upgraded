@@ -259,6 +259,16 @@ With PropBag
 End With
 End Sub
 
+Private Sub UserControl_AmbientChanged(PropertyName As String)
+If GDIPictureBoxDesignMode = True And PropTransparent = True Then
+    If PropertyName = "BackColor" Or PropertyName = vbNullString Then UserControl.Refresh
+End If
+End Sub
+
+Private Sub UserControl_Show()
+If GDIPictureBoxDesignMode = True And PropTransparent = True Then UserControl.Refresh
+End Sub
+
 Private Sub UserControl_Paint()
 If GDIPictureBoxDesignMode = True Then
     Call PaintSurface(UserControl.hDC)
@@ -974,21 +984,31 @@ If hBrush <> 0 Then
     DeleteObject hBrush
 End If
 
-If PropTransparent = True And UserControl.ContainerHwnd <> 0 Then
-    Dim UseThemeBg As Boolean
-    UseThemeBg = CBool(EnabledVisualStyles() = True And PropVisualStyles = True)
-    If UseThemeBg = True Then
-        DrawThemeParentBackground UserControl.hWnd, hMemDC, RC
+If PropTransparent = True Then
+    If GDIPictureBoxDesignMode = False Then
+        If UserControl.ContainerHwnd <> 0 Then
+            Dim UseThemeBg As Boolean
+            UseThemeBg = CBool(EnabledVisualStyles() = True And PropVisualStyles = True)
+            If UseThemeBg = True Then
+                DrawThemeParentBackground UserControl.hWnd, hMemDC, RC
+            End If
+            Dim Pt As POINTAPI, OldOrg As POINTAPI
+            Pt.X = 0: Pt.Y = 0
+            MapWindowPoints UserControl.hWnd, UserControl.ContainerHwnd, Pt, 1
+            SetViewportOrgEx hMemDC, -Pt.X, -Pt.Y, OldOrg
+            If UseThemeBg = False Then
+                SendMessage UserControl.ContainerHwnd, WM_PRINTCLIENT, hMemDC, ByVal PRF_CLIENT
+            End If
+            SendMessage UserControl.ContainerHwnd, WM_PAINT, hMemDC, ByVal 0&
+            SetViewportOrgEx hMemDC, OldOrg.X, OldOrg.Y, OldOrg
+        End If
+    Else
+        hBrush = CreateSolidBrush(WinColor(ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)))
+        If hBrush <> 0 Then
+            FillRect hMemDC, RC, hBrush
+            DeleteObject hBrush
+        End If
     End If
-    Dim Pt As POINTAPI, OldOrg As POINTAPI
-    Pt.X = 0: Pt.Y = 0
-    MapWindowPoints UserControl.hWnd, UserControl.ContainerHwnd, Pt, 1
-    SetViewportOrgEx hMemDC, -Pt.X, -Pt.Y, OldOrg
-    If UseThemeBg = False Then
-        SendMessage UserControl.ContainerHwnd, WM_PRINTCLIENT, hMemDC, ByVal PRF_CLIENT
-    End If
-    SendMessage UserControl.ContainerHwnd, WM_PAINT, hMemDC, ByVal 0&
-    SetViewportOrgEx hMemDC, OldOrg.X, OldOrg.Y, OldOrg
 End If
 
 If Not PropPicture Is Nothing Then

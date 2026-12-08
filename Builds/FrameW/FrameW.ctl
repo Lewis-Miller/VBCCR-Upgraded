@@ -176,6 +176,7 @@ Private DispIDBorderStyle As Long
 Private WithEvents PropFont As StdFont
 Attribute PropFont.VB_VarHelpID = -1
 Private PropVisualStyles As Boolean
+Private PropUseThemeForeColor As Boolean
 Private PropMousePointer As Integer, PropMouseIcon As IPictureDisp
 Private PropMouseTrack As Boolean
 Private PropRightToLeft As Boolean
@@ -245,6 +246,7 @@ FrameDesignMode = Not Ambient.UserMode
 On Error GoTo 0
 Set Me.Font = CloneOLEFont(Ambient.Font)
 PropVisualStyles = True
+PropUseThemeForeColor = False
 PropMousePointer = 0: Set PropMouseIcon = Nothing
 PropMouseTrack = False
 PropRightToLeft = Ambient.RightToLeft
@@ -271,6 +273,7 @@ PropVisualStyles = .ReadProperty("VisualStyles", True)
 Me.Appearance = .ReadProperty("Appearance", CCAppearance3D)
 Me.BackColor = .ReadProperty("BackColor", vbButtonFace)
 Me.ForeColor = .ReadProperty("ForeColor", vbButtonText)
+PropUseThemeForeColor = .ReadProperty("UseThemeForeColor", False)
 Me.Enabled = .ReadProperty("Enabled", True)
 Me.OLEDropMode = .ReadProperty("OLEDropMode", vbOLEDropNone)
 PropMousePointer = .ReadProperty("MousePointer", 0)
@@ -297,6 +300,7 @@ With PropBag
 .WriteProperty "Appearance", Me.Appearance, CCAppearance3D
 .WriteProperty "BackColor", Me.BackColor, vbButtonFace
 .WriteProperty "ForeColor", Me.ForeColor, vbButtonText
+.WriteProperty "UseThemeForeColor", PropUseThemeForeColor, False
 .WriteProperty "Enabled", Me.Enabled, True
 .WriteProperty "OLEDropMode", Me.OLEDropMode, vbOLEDropNone
 .WriteProperty "MousePointer", PropMousePointer, 0
@@ -569,13 +573,21 @@ Appearance = UserControl.Appearance
 End Property
 
 Public Property Let Appearance(ByVal Value As CCAppearanceConstants)
+Dim PrevBackColor As OLE_COLOR, PrevForeColor As OLE_COLOR
+PrevBackColor = UserControl.BackColor
+PrevForeColor = UserControl.ForeColor
 Select Case Value
     Case CCAppearanceFlat, CCAppearance3D
         UserControl.Appearance = Value
     Case Else
         Err.Raise 380
 End Select
-UserControl.ForeColor = IIf(UserControl.Appearance = CCAppearanceFlat, vbWindowText, vbButtonText)
+UserControl.BackColor = PrevBackColor
+If PrevForeColor = vbButtonText Or PrevForeColor = vbWindowText Then
+    UserControl.ForeColor = IIf(UserControl.Appearance = CCAppearanceFlat, vbWindowText, vbButtonText)
+Else
+    UserControl.ForeColor = PrevForeColor
+End If
 Call DrawFrame
 UserControl.PropertyChanged "Appearance"
 End Property
@@ -602,6 +614,17 @@ Public Property Let ForeColor(ByVal Value As OLE_COLOR)
 UserControl.ForeColor = Value
 Call DrawFrame
 UserControl.PropertyChanged "ForeColor"
+End Property
+
+Public Property Get UseThemeForeColor() As Boolean
+Attribute UseThemeForeColor.VB_Description = "Returns/sets a value that determines whether visual styles use the theme text color instead of ForeColor."
+UseThemeForeColor = PropUseThemeForeColor
+End Property
+
+Public Property Let UseThemeForeColor(ByVal Value As Boolean)
+PropUseThemeForeColor = Value
+Call DrawFrame
+UserControl.PropertyChanged "UseThemeForeColor"
 End Property
 
 Public Property Get Enabled() As Boolean
@@ -847,39 +870,6 @@ Attribute ContainedControls.VB_Description = "Returns a collection that allows a
 Set ContainedControls = UserControl.ContainedControls
 End Property
 
-Private Function GetDesignContainerBackColor() As OLE_COLOR
-On Error Resume Next
-GetDesignContainerBackColor = Ambient.BackColor
-Dim Cont As Object
-Set Cont = UserControl.Extender.Container
-Dim Depth As Long
-Do While Not Cont Is Nothing And Depth < 16
-    Depth = Depth + 1
-    Dim IsTrans As Boolean
-    IsTrans = False
-    Err.Clear
-    IsTrans = CBool(Cont.Transparent)
-    If Err.Number = 0 And IsTrans = True Then
-        Dim NextCont As Object
-        Set NextCont = Nothing
-        Err.Clear
-        Set NextCont = Cont.Container
-        If Err.Number = 0 And Not NextCont Is Nothing Then
-            Set Cont = NextCont
-        Else
-            Exit Do
-        End If
-    Else
-        Err.Clear
-        Dim Clr As OLE_COLOR
-        Clr = Cont.BackColor
-        If Err.Number = 0 Then GetDesignContainerBackColor = Clr
-        Exit Do
-    End If
-Loop
-On Error GoTo 0
-End Function
-
 Private Sub DrawFrame()
 Static InProc As Boolean
 If InProc = True Then Exit Sub
@@ -902,7 +892,7 @@ If PropTransparent = True Then
     Else
         Dim DesignRect As RECT, hDesignBrush As Long
         GetClientRect .hWnd, DesignRect
-        hDesignBrush = CreateSolidBrush(WinColor(GetDesignContainerBackColor()))
+        hDesignBrush = CreateSolidBrush(WinColor(ComCtlsDesignContainerBackColor(UserControl.Extender, Ambient.BackColor)))
         If hDesignBrush <> 0 Then
             FillRect .hDC, DesignRect, hDesignBrush
             DeleteObject hDesignBrush
@@ -977,10 +967,11 @@ If PropBorderStyle <> vbBSNone Then
                 If ComCtlsSupportLevel() >= 2 Then
                     Dim DTTO As DTTOPTS
                     DTTO.dwSize = LenB(DTTO)
-                    DTTO.dwFlags = DTT_TEXTCOLOR
                     If .Enabled = True Then
+                        DTTO.dwFlags = IIf(PropUseThemeForeColor = True, 0&, DTT_TEXTCOLOR)
                         DTTO.crText = WinColor(.ForeColor)
                     Else
+                        DTTO.dwFlags = DTT_TEXTCOLOR
                         DTTO.crText = WinColor(vbGrayText)
                     End If
                     DrawThemeTextEx Theme, .hDC, ButtonPart, GroupBoxState, StrPtr(PropCaption), Len(PropCaption), Format, TextRect, DTTO

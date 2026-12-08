@@ -1710,7 +1710,7 @@ If FontComboDesignMode = False Then
         Call SubclassAttach(UserControl.hWnd, Me, 4)
     End If
 Else
-    Call SubclassAttach(UserControl.hWnd, Me, 5)
+    Call SubclassAttach(UserControl.hWnd, Me, 5, True)
     Me.Refresh
     If PropStyle = FtcStyleDropDownList Then
         If FontComboHandle <> 0 Then

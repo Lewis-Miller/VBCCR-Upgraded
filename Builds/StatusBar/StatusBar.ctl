@@ -1577,7 +1577,7 @@ Me.BackColor = PropBackColor
 If StatusBarDesignMode = False Then
     If StatusBarHandle <> 0 Then Call SubclassAttach(StatusBarHandle, Me, 1)
 Else
-    Call SubclassAttach(UserControl.hWnd, Me, 3)
+    Call SubclassAttach(UserControl.hWnd, Me, 3, True)
 End If
 Call SetMinHeight
 Call CheckTimer

@@ -2672,7 +2672,7 @@ End If
 If CoolBarDesignMode = False Then
     If CoolBarHandle <> 0 Then Call SubclassAttach(CoolBarHandle, Me, 1)
 Else
-    Call SubclassAttach(UserControl.hWnd, Me, 3)
+    Call SubclassAttach(UserControl.hWnd, Me, 3, True)
 End If
 End Sub
 
