@@ -378,6 +378,9 @@ Private Const SWP_NOZORDER As Long = &H4
 Private Const DCX_WINDOW As Long = &H1
 Private Const DCX_INTERSECTRGN As Long = &H80
 Private Const DCX_USESTYLE As Long = &H10000
+Private Const DCX_KEEPCLIPRGN As Long = &H40000
+Private Const WM_PRINT As Long = &H317
+Private Const PRF_NONCLIENT As Long = &H2
 Private Const GWL_STYLE As Long = (-16)
 Private Const GWL_EXSTYLE As Long = (-20)
 Private Const CF_UNICODETEXT As Long = 13
@@ -1336,7 +1339,7 @@ Public Property Let RightToLeft(ByVal Value As Boolean)
 PropRightToLeft = Value
 UserControl.RightToLeft = PropRightToLeft
 Call ComCtlsCheckRightToLeft(PropRightToLeft, UserControl.RightToLeft, PropRightToLeftMode)
-If RichTextBoxHandle <> 0 Then Call ReCreateRichTextBox
+If RichTextBoxHandle <> 0 Then Call ReCreateRichTextBox(NoStreamStringOutIn:=CBool(Me.TextMode = RtfTextModeRichText And Me.TextLength = 0))
 UserControl.PropertyChanged "RightToLeft"
 End Property
 
@@ -1893,7 +1896,7 @@ If RichTextBoxDesignMode = False Then
 End If
 End Sub
 
-Private Sub ReCreateRichTextBox()
+Private Sub ReCreateRichTextBox(Optional ByVal NoStreamStringOutIn As Boolean)
 Dim Buffer As String, Flags As Long
 If Me.TextMode = RtfTextModeRichText Then Flags = SF_RTF Else Flags = SF_TEXT Or SF_UNICODE
 If RichTextBoxDesignMode = False Then
@@ -1910,7 +1913,7 @@ If RichTextBoxDesignMode = False Then
         HasFocus = CBool(GetFocus() = RichTextBoxHandle)
         If PropScrollBars = vbVertical Or PropScrollBars = vbSBNone Then P.X = 0
         If PropScrollBars = vbHorizontal Or PropScrollBars = vbSBNone Then P.Y = 0
-        StreamStringOut Buffer, Flags
+        If NoStreamStringOutIn = False Then StreamStringOut Buffer, Flags
     End If
     Call DestroyRichTextBox
     Call CreateRichTextBox
@@ -1918,7 +1921,7 @@ If RichTextBoxDesignMode = False Then
     If RichTextBoxHandle <> 0 Then
         Dim OldEventMask As Long
         OldEventMask = SendMessage(RichTextBoxHandle, EM_SETEVENTMASK, 0, ByVal 0&)
-        StreamStringIn Buffer, Flags
+        If NoStreamStringOutIn = False Then StreamStringIn Buffer, Flags
         SendMessage RichTextBoxHandle, EM_SETMARGINS, EC_LEFTMARGIN Or EC_RIGHTMARGIN, ByVal Margins
         SendMessage RichTextBoxHandle, EM_EXSETSEL, 0, ByVal VarPtr(RECR)
         If P.X > 0 Or P.Y > 0 Then SendMessage RichTextBoxHandle, EM_SETSCROLLPOS, 0, ByVal VarPtr(P)
@@ -1930,12 +1933,12 @@ If RichTextBoxDesignMode = False Then
     If Locked = True Then LockWindowUpdate 0
     Me.Refresh
 Else
-    StreamStringOut Buffer, Flags
+    If NoStreamStringOutIn = False Then StreamStringOut Buffer, Flags
     Call DestroyRichTextBox
     Call CreateRichTextBox
     Call UserControl_Resize
     If PropFileName = vbNullString Then
-        StreamStringIn Buffer, Flags
+        If NoStreamStringOutIn = False Then StreamStringIn Buffer, Flags
     Else
         Me.FileName = PropFileName
     End If
@@ -3530,10 +3533,10 @@ If RichTextBoxHandle <> 0 And hDC <> 0 Then
     .Bottom = PhysCY
     End With
     With .RC
-    .Left = PhysOffsetCX + LeftMargin
-    .Top = PhysOffsetCY + TopMargin
-    .Right = PhysCX - PhysOffsetCX - RightMargin
-    .Bottom = PhysCY - PhysOffsetCY - BottomMargin
+    .Left = LeftMargin - PhysOffsetCX
+    .Top = TopMargin - PhysOffsetCY
+    .Right = (PhysCX - RightMargin) + PhysOffsetCX
+    .Bottom = (PhysCY - BottomMargin) + PhysOffsetCY
     End With
     If IsPrinterDC = True Then
         Dim DocStarted As Boolean
@@ -3749,9 +3752,11 @@ Select Case wMsg
                 If wParam = 1 Then ' Alias for entire window
                     hDC = GetWindowDC(hWnd)
                 Else
-                    hDC = GetDCEx(hWnd, wParam, DCX_WINDOW Or DCX_INTERSECTRGN Or DCX_USESTYLE)
+                    hDC = GetDCEx(hWnd, wParam, DCX_WINDOW Or DCX_INTERSECTRGN Or DCX_USESTYLE Or DCX_KEEPCLIPRGN)
                 End If
                 If hDC <> 0 Then
+                    ' Printing the default non-client area ensures that the scrollbars are drawn, if any.
+                    SendMessage hWnd, WM_PRINT, hDC, ByVal PRF_NONCLIENT
                     Dim BorderX As Long, BorderY As Long
                     Dim RC1 As RECT, RC2 As RECT
                     Const SM_CXEDGE As Long = 45

@@ -35,6 +35,7 @@ Private Declare Function IsWindow Lib "user32" (ByVal hWnd As Long) As Long
 Private Declare Function GetModuleHandleW Lib "kernel32" (ByVal lpModuleName As Long) As Long
 Private Declare Function LoadLibraryW Lib "kernel32" (ByVal lpLibFileName As Long) As Long
 Private Declare Function GetProcAddress Lib "kernel32" (ByVal hModule As Long, ByVal lpProcName As String) As Long
+Private Declare Function GetProcAddressOrd Lib "kernel32" Alias "GetProcAddress" (ByVal hModule As Long, ByVal lpProcName As Long) As Long
 Private Declare Function VirtualAlloc Lib "kernel32" (ByVal lpAddress As Long, ByVal dwSize As Long, ByVal flAllocType As Long, ByVal flProtect As Long) As Long
 Private Declare Function VirtualProtect Lib "kernel32" (ByVal lpAddress As Long, ByVal dwSize As Long, ByVal flNewProtect As Long, ByRef lpflOldProtect As Long) As Long
 Private Declare Function FlushInstructionCache Lib "kernel32" (ByVal hProcess As Long, ByVal lpBaseAddress As Long, ByVal dwSize As Long) As Long
@@ -166,12 +167,14 @@ Private Function SubclassProc(ByVal hWnd As Long, _
     Dim lngResult As Long
 
     If uIdSubclass <> 0 Then
+        On Error Resume Next
         PtrToObj objTarget, uIdSubclass
         If Not objTarget Is Nothing Then
             lngResult = objTarget.WndProc(hWnd, wMsg, wParam, lParam, dwRefData, blnHandled)
             ' Release our temporary reference before any potential teardown below.
             Set objTarget = Nothing
         End If
+        On Error GoTo 0
     End If
 
     If blnHandled Then
@@ -245,7 +248,9 @@ Private Function BuildIDEThunk(ByVal pVBProc As Long) As Long
     If hComCtl = 0 Then Exit Function
 
     pRemove = GetProcAddress(hComCtl, "RemoveWindowSubclass")
+    If pRemove = 0 Then pRemove = GetProcAddressOrd(hComCtl, 412&)
     pDefProc = GetProcAddress(hComCtl, "DefSubclassProc")
+    If pDefProc = 0 Then pDefProc = GetProcAddressOrd(hComCtl, 413&)
     If pRemove = 0 Or pDefProc = 0 Then Exit Function
 
     pThunk = VirtualAlloc(0&, 69, MEM_COMMIT, PAGE_EXECUTE_READWRITE)
@@ -288,7 +293,8 @@ Private Function BuildIDEThunk(ByVal pVBProc As Long) As Long
 
 End Function
 
-' Builds a 45-byte stdcall wrapper for design-time UserControl subclasses:
+' Builds a 75-byte stdcall wrapper for design-time UserControl subclasses:
+'   WM_NCDESTROY                                  -> unhooks via RemoveWindowSubclass and forwards to DefSubclassProc
 '   EbMode = 0 (design) or 1 (sync designer call) -> tail-jumps to SubclassProc
 '   EbMode = 2 (break)                            -> forwards straight to DefSubclassProc without unhooking
 Private Function BuildDesignIDEThunk(ByVal pVBProc As Long) As Long
@@ -296,9 +302,10 @@ Private Function BuildDesignIDEThunk(ByVal pVBProc As Long) As Long
     Dim hVba As Long
     Dim hComCtl As Long
     Dim pEbMode As Long
+    Dim pRemove As Long
     Dim pDefProc As Long
     Dim pThunk As Long
-    Dim buf(0 To 44) As Byte
+    Dim buf(0 To 74) As Byte
     Dim pos As Long
     Dim i As Long
     Dim lngOldProt As Long
@@ -314,34 +321,46 @@ Private Function BuildDesignIDEThunk(ByVal pVBProc As Long) As Long
     If hComCtl = 0 Then hComCtl = LoadLibraryW(StrPtr("comctl32.dll"))
     If hComCtl = 0 Then Exit Function
 
+    pRemove = GetProcAddress(hComCtl, "RemoveWindowSubclass")
+    If pRemove = 0 Then pRemove = GetProcAddressOrd(hComCtl, 412&)
     pDefProc = GetProcAddress(hComCtl, "DefSubclassProc")
-    If pDefProc = 0 Then Exit Function
+    If pDefProc = 0 Then pDefProc = GetProcAddressOrd(hComCtl, 413&)
+    If pRemove = 0 Or pDefProc = 0 Then Exit Function
 
-    pThunk = VirtualAlloc(0&, 45, MEM_COMMIT, PAGE_EXECUTE_READWRITE)
+    pThunk = VirtualAlloc(0&, 75, MEM_COMMIT, PAGE_EXECUTE_READWRITE)
     If pThunk = 0 Then Exit Function
 
     pos = 0
-    ' mov eax, pEbMode : call eax (0..6)
+    ' cmp dword ptr [esp+8], 0x82 (WM_NCDESTROY) : je +19 (to Unhook at offset 29) (0..9)
+    AppendByte buf, pos, &H81: AppendByte buf, pos, &H7C: AppendByte buf, pos, &H24: AppendByte buf, pos, &H8
+    AppendLong buf, pos, WM_NCDESTROY
+    AppendByte buf, pos, &H74: AppendByte buf, pos, &H13
+    ' mov eax, pEbMode : call eax (10..16)
     AppendByte buf, pos, &HB8: AppendLong buf, pos, pEbMode
     AppendByte buf, pos, &HFF: AppendByte buf, pos, &HD0
-    ' cmp eax, 2 : je +7 (to CallDefault at offset 19) (7..11)
+    ' cmp eax, 2 : je +27 (to CallDefault at offset 49) (17..21)
     AppendByte buf, pos, &H83: AppendByte buf, pos, &HF8: AppendByte buf, pos, &H2
-    AppendByte buf, pos, &H74: AppendByte buf, pos, &H7
-    ' mov eax, pVBProc : jmp eax (12..18)
+    AppendByte buf, pos, &H74: AppendByte buf, pos, &H1B
+    ' mov eax, pVBProc : jmp eax (22..28)
     AppendByte buf, pos, &HB8: AppendLong buf, pos, pVBProc
     AppendByte buf, pos, &HFF: AppendByte buf, pos, &HE0
-    ' CallDefault (19..34): copy lParam, wParam, uMsg, hWnd (each at [esp+16] as esp shifts -4 per push)
+    ' Unhook (29..48): push [esp+20] (uIdSubclass); push pThunk; push [esp+12] (hWnd); call pRemove
+    AppendByte buf, pos, &HFF: AppendByte buf, pos, &H74: AppendByte buf, pos, &H24: AppendByte buf, pos, &H14
+    AppendByte buf, pos, &H68: AppendLong buf, pos, pThunk
+    AppendByte buf, pos, &HFF: AppendByte buf, pos, &H74: AppendByte buf, pos, &H24: AppendByte buf, pos, &HC
+    AppendByte buf, pos, &HB8: AppendLong buf, pos, pRemove
+    AppendByte buf, pos, &HFF: AppendByte buf, pos, &HD0
+    ' CallDefault (49..74): copy lParam, wParam, uMsg, hWnd; call pDefProc; ret 24
     For i = 1 To 4
         AppendByte buf, pos, &HFF: AppendByte buf, pos, &H74: AppendByte buf, pos, &H24: AppendByte buf, pos, &H10
     Next i
-    ' mov eax, pDefProc : call eax : ret 24 (35..44)
     AppendByte buf, pos, &HB8: AppendLong buf, pos, pDefProc
     AppendByte buf, pos, &HFF: AppendByte buf, pos, &HD0
     AppendByte buf, pos, &HC2: AppendByte buf, pos, &H18: AppendByte buf, pos, &H0
 
-    CopyMemory ByVal pThunk, buf(0), 45
-    VirtualProtect pThunk, 45, PAGE_EXECUTE_READ, lngOldProt
-    FlushInstructionCache GetCurrentProcess(), pThunk, 45
+    CopyMemory ByVal pThunk, buf(0), 75
+    VirtualProtect pThunk, 75, PAGE_EXECUTE_READ, lngOldProt
+    FlushInstructionCache GetCurrentProcess(), pThunk, 75
 
     BuildDesignIDEThunk = pThunk
 

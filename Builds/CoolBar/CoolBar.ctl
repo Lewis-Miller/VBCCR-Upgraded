@@ -2512,13 +2512,14 @@ If CoolBarHandle <> 0 Then
         Dim RBBI As REBARBANDINFO
         With RBBI
         .cbSize = LenB(RBBI)
-        .fMask = RBBIM_STYLE
+        .fMask = RBBIM_STYLE Or RBBIM_HEADERSIZE
         SendMessage CoolBarHandle, RB_GETBANDINFO, Index, ByVal VarPtr(RBBI)
         If Value = True Then
             If Not (.fStyle And RBBS_USECHEVRON) = RBBS_USECHEVRON Then .fStyle = .fStyle Or RBBS_USECHEVRON
         Else
             If (.fStyle And RBBS_USECHEVRON) = RBBS_USECHEVRON Then .fStyle = .fStyle And Not RBBS_USECHEVRON
         End If
+        .CXHeader = -1
         SendMessage CoolBarHandle, RB_SETBANDINFO, Index, ByVal VarPtr(RBBI)
         End With
     End If

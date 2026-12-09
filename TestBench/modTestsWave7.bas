@@ -137,6 +137,7 @@ Private Sub TestStatusBar()
         AssertEqualLong "StatusBar Panel ForeColor", CLng(P.ForeColor), CLng(vbBlue)
         AssertTrue "StatusBar Panel Bold=True", P.Bold
         AssertTrue "StatusBar Content AutoSize grew Width > MinWidth", (P.Width > P.MinWidth)
+        AssertEqualStr "StatusBar Panel default Text property", CStr(.Panels(1)), .Panels(1).Text
 
         ' Object Tag & circular reference check
         Set ObjTag = New Collection

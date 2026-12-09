@@ -689,6 +689,7 @@ Private Const LVM_SETITEMTEXTA As Long = (LVM_FIRST + 46)
 Private Const LVM_SETITEMTEXTW As Long = (LVM_FIRST + 116)
 Private Const LVM_SETITEMTEXT As Long = LVM_SETITEMTEXTW
 Private Const LVM_SETITEMCOUNT As Long = (LVM_FIRST + 47)
+Private Const LVSICF_NOSCROLL As Long = &H2
 Private Const LVM_SORTITEMS As Long = (LVM_FIRST + 48)
 Private Const LVM_SETITEMPOSITION32 As Long = (LVM_FIRST + 49)
 Private Const LVM_GETSELECTEDCOUNT As Long = (LVM_FIRST + 50)
@@ -872,6 +873,7 @@ Private Const HDM_SETITEMW As Long = (HDM_FIRST + 12)
 Private Const HDM_SETITEM As Long = HDM_SETITEMW
 Private Const HDM_LAYOUT As Long = (HDM_FIRST + 5)
 Private Const HDM_HITTEST As Long = (HDM_FIRST + 6)
+Private Const HDM_GETITEMRECT As Long = (HDM_FIRST + 7)
 Private Const HDM_SETIMAGELIST As Long = (HDM_FIRST + 8)
 Private Const HDM_GETIMAGELIST As Long = (HDM_FIRST + 9)
 Private Const HDM_ORDERTOINDEX As Long = (HDM_FIRST + 15)
@@ -3711,7 +3713,7 @@ OldVirtualItemCount = PropVirtualItemCount
 PropVirtualItemCount = Value
 If PropVirtualMode = True Then
     If ListViewHandle <> 0 And ListViewDesignMode = False Then
-        If SendMessage(ListViewHandle, LVM_SETITEMCOUNT, Value, ByVal 0&) = 0 Then
+        If SendMessage(ListViewHandle, LVM_SETITEMCOUNT, Value, ByVal LVSICF_NOSCROLL) = 0 Then
             PropVirtualItemCount = OldVirtualItemCount
             Err.Raise 380
         End If
@@ -4214,12 +4216,10 @@ End Property
 Friend Function FColumnHeadersAdd(ByVal ColumnHeaderIndex As Long, Optional ByVal Text As String, Optional ByVal Width As Single, Optional ByVal Alignment As LvwColumnHeaderAlignmentConstants, Optional ByVal IconIndex As Long) As Boolean
 Dim LVC As LVCOLUMN
 With LVC
-.Mask = LVCF_FMT Or LVCF_WIDTH
-If Not Text = vbNullString Then
-    .Mask = .Mask Or LVCF_TEXT
-    .pszText = StrPtr(Text)
-    .cchTextMax = Len(Text) + 1
-End If
+.Mask = LVCF_FMT Or LVCF_WIDTH Or LVCF_TEXT
+If StrPtr(Text) = 0 Then Text = ""
+.pszText = StrPtr(Text)
+.cchTextMax = Len(Text) + 1
 If Width = 0 Then
     .CX = (96 * PixelsPerDIP_X())
 ElseIf Width > 0 Then
@@ -4918,6 +4918,13 @@ End Property
 
 Friend Property Get FColumnHeaderLeft(ByVal Index As Long) As Single
 If ListViewHandle <> 0 Then
+    If EnsureHeaderHandle() <> 0 Then
+        Dim RC As RECT
+        If SendMessage(ListViewHeaderHandle, HDM_GETITEMRECT, Index - 1, ByVal VarPtr(RC)) <> 0 Then
+            FColumnHeaderLeft = UserControl.ScaleX(RC.Left, vbPixels, vbContainerPosition)
+            Exit Property
+        End If
+    End If
     Dim i As Long
     For i = 1 To Index
         If i = Index Then Exit For
@@ -7551,18 +7558,29 @@ Select Case wMsg
         PostMessage hWnd, UM_BUTTONDOWN, MakeDWord(vbRightButton, GetShiftStateFromParam(wParam)), ByVal lParam
     Case WM_SETCURSOR
         If LoWord(lParam) = HTCLIENT Then
+            Dim hCursor As Long
             If MousePointerID(PropMousePointer) <> 0 Then
-                SetCursor LoadCursor(0, MousePointerID(PropMousePointer))
+                hCursor = LoadCursor(0, MousePointerID(PropMousePointer))
+            ElseIf PropMousePointer = 99 Then
+                If Not PropMouseIcon Is Nothing Then hCursor = PropMouseIcon.Handle
+            End If
+            ' The list view uses the hot cursor when the pointer is over an item while hot tracking is enabled.
+            If (SendMessage(hWnd, LVM_GETEXTENDEDLISTVIEWSTYLE, 0, ByVal 0&) And LVS_EX_TRACKSELECT) = LVS_EX_TRACKSELECT Then
+                Dim LVHTI1 As LVHITTESTINFO, Pos1 As Long
+                With LVHTI1
+                Pos1 = GetMessagePos()
+                .PT.X = Get_X_lParam(Pos1)
+                .PT.Y = Get_Y_lParam(Pos1)
+                ScreenToClient hWnd, .PT
+                If SendMessage(hWnd, LVM_HITTEST, 0, ByVal VarPtr(LVHTI1)) > -1 Then
+                    If (.Flags And LVHT_ONITEM) <> 0 Then hCursor = 0
+                End If
+                End With
+            End If
+            If hCursor <> 0 Then
+                SetCursor hCursor
                 WindowProcControl = 1
                 Exit Function
-            ElseIf PropMousePointer = 99 Then
-                If Not PropMouseIcon Is Nothing Then
-                    If PropMouseIcon.Handle <> 0 Then
-                        SetCursor PropMouseIcon.Handle
-                        WindowProcControl = 1
-                        Exit Function
-                    End If
-                End If
             End If
         End If
     Case WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP

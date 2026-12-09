@@ -1,6 +1,38 @@
 List of revisions (VBCCR-Upgraded):
 Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-Jun-2020).
 
+09-Dec-2026
+- IDE Stop stability & core subclassing/focus fixes:
+
+  - (VTableHandle): skipped active-object replacement inside the VB6 IDE so clicking Stop after a runtime error no longer crashes vb6.exe, and added focus-deactivation cleanup for compiled EXEs while staying compatible with the existing OLEGuids.tlb
+
+  - (modSubclass): added error guarding around subclass callbacks, added ComCtl32 ordinal fallback for subclass removal and default dispatch, and made design-mode subclass cleanup unhook itself on window destroy
+
+- Cherry-picked upstream control bug fixes:
+
+  - (HotKey, IPAddress, RichTextBox): prevented clip-region handle leaks when painting themed non-client borders
+
+  - (ListView, LvwListSubItem): restored Text as the default property on LvwListSubItem, fixed empty captions on ColumnHeaders.Add, returned visual column order in ColumnHeader.Left, avoided scroll resets on VirtualItemCount, and kept hot-tracking cursor active under TrackSelect
+
+  - (StatusBar, SbrPanel): restored Text as the default property on SbrPanel and skipped DrawState on empty panel text
+
+  - (VirtualCombo): handled already-registered window class recovery in the IDE and applied window styles when creating the dropdown list
+
+  - (RichTextBox): fixed themed border painting on WM_PRINT, applied RTL paragraph direction when toggling RightToLeft on empty RTF controls without wiping existing text, and fixed print margin physical-offset math
+
+  - (TextBoxW): scrolled the caret into view when changing SelStart or SelLength
+
+  - (ListBoxW): treated ListIndex = -1 as a valid no-op in multi-select mode, scaled checkbox state images for DPI, and fixed multi-column horizontal scroll direction under left-aligned RTL scrollbars
+
+  - (CoolBar, ToolBar, FrameW, Pager, DTPicker): refreshed CoolBar chevron header sizing, allowed Alt+Shift shortcuts while skipping ToolBar separators, fixed FrameW picture vertical centering and dropped redundant runtime parent background painting, clipped Pager child controls and synced BackColor, and fixed DTPicker up-down focus and unthemed Vista+ dropdown calendar sizing
+
+- Demo & TestBench:
+
+  - Fixed Demo\MainForm.frm AnimationDemo.avi path lookup to fall back to ..\Resources\AnimationDemo.avi when run from Demo\ in the IDE
+
+  - Added regression checks for SbrPanel/LvwListSubItem default properties, blank ListView column captions, reordered ColumnHeader.Left, and multi-select ListBoxW.ListIndex = -1 (TestBench.exe /autorun: Passed=1840, Failed=0)
+
+
 08-Dec-2026
 - ListView Column Headers design-time support:
 

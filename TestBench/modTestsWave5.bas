@@ -89,6 +89,11 @@ Public Sub TestSuite_Wave5()
     AssertEqualLong "ListBoxW Clear resets InsertMark = -1", f.ListBoxW1.InsertMark, -1&
     f.ListBoxW1.AddItem "Wide Item For Extent"
     AssertTrue "ListBoxW.GetIdealHorizontalExtent >= 0", (f.ListBoxW1.GetIdealHorizontalExtent >= 0)
+    f.ListBoxW1.MultiSelect = vbMultiSelectSimple
+    f.ListBoxW1.ListIndex = 0
+    f.ListBoxW1.ListIndex = -1
+    AssertEqualLong "ListBoxW MultiSelect ListIndex = -1 valid no-op", f.ListBoxW1.ListIndex, 0&
+    f.ListBoxW1.MultiSelect = vbMultiSelectNone
 
     ' Checkbox style & state preservation across Sorted recreate + ItemBeforeCheck cancel + RemoveItem
     f.ListBoxWCheck.AddItem "Zeta"

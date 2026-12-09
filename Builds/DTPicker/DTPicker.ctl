@@ -100,6 +100,16 @@ pszUserString As Long
 ST As SYSTEMTIME
 dwFlags As Long
 End Type
+Private Type DATETIMEPICKERINFO
+cbSize As Long
+RCCheck As RECT
+StateCheck As Long
+RCButton As RECT
+StateButton As Long
+hWndEdit As Long
+hWndUD As Long
+hWndDropDown As Long
+End Type
 Public Event Click()
 Attribute Click.VB_Description = "Occurs when the user presses and then releases a mouse button over an object."
 Attribute Click.VB_UserMemId = -600
@@ -193,12 +203,16 @@ Private Declare Function GetDC Lib "user32" (ByVal hWnd As Long) As Long
 Private Declare Function SelectObject Lib "gdi32" (ByVal hDC As Long, ByVal hObject As Long) As Long
 Private Declare Function ReleaseDC Lib "user32" (ByVal hWnd As Long, ByVal hDC As Long) As Long
 Private Declare Function MapWindowPoints Lib "user32" (ByVal hWndFrom As Long, ByVal hWndTo As Long, ByRef lppt As Any, ByVal cPoints As Long) As Long
+Private Declare Function GetWindowRect Lib "user32" (ByVal hWnd As Long, ByRef lpRect As RECT) As Long
 Private Const ICC_DATE_CLASSES As Long = &H100
 Private Const RDW_UPDATENOW As Long = &H100, RDW_INVALIDATE As Long = &H1, RDW_ERASE As Long = &H4, RDW_ALLCHILDREN As Long = &H80
 Private Const SWP_NOMOVE As Long = &H2
+Private Const SWP_NOOWNERZORDER As Long = &H200
+Private Const SWP_NOZORDER As Long = &H4
 Private Const GWL_STYLE As Long = (-16)
 Private Const WS_VISIBLE As Long = &H10000000
 Private Const WS_CHILD As Long = &H40000000
+Private Const WS_BORDER As Long = &H800000
 Private Const WS_EX_LAYOUTRTL As Long = &H400000, WS_EX_RTLREADING As Long = &H2000
 Private Const WM_MOUSEWHEEL As Long = &H20A
 Private Const SW_HIDE As Long = &H0
@@ -225,6 +239,8 @@ Private Const WM_MOUSELEAVE As Long = &H2A3
 Private Const WM_SETCURSOR As Long = &H20, HTCLIENT As Long = 1
 Private Const WM_SETFONT As Long = &H30
 Private Const WM_CONTEXTMENU As Long = &H7B
+Private Const WM_THEMECHANGED As Long = &H31A
+Private Const WM_STYLECHANGED As Long = &H7D
 Private Const DTS_UPDOWN As Long = &H1
 Private Const DTS_SHOWNONE As Long = &H2
 Private Const DTS_SHORTDATEFORMAT As Long = &H0
@@ -271,6 +287,7 @@ Private Const DTM_GETMCFONT As Long = (DTM_FIRST + 10)
 Private Const DTM_SETMCSTYLE As Long = (DTM_FIRST + 11)
 Private Const DTM_GETMCSTYLE As Long = (DTM_FIRST + 12)
 Private Const DTM_CLOSEMONTHCAL As Long = (DTM_FIRST + 13)
+Private Const DTM_GETDATETIMEPICKERINFO As Long = (DTM_FIRST + 14)
 Private Const DTM_GETIDEALSIZE As Long = (DTM_FIRST + 15)
 Private Const MCSC_BACKGROUND As Long = 0
 Private Const MCSC_TEXT As Long = 1
@@ -293,8 +310,11 @@ Private Const MCM_SETDAYSTATE As Long = (MCM_FIRST + 8)
 Private Const MCM_GETMINREQRECT As Long = (MCM_FIRST + 9)
 Private Const MCM_SETFIRSTDAYOFWEEK As Long = (MCM_FIRST + 15)
 Private Const MCM_GETFIRSTDAYOFWEEK As Long = (MCM_FIRST + 16)
+Private Const MCM_GETMAXTODAYWIDTH As Long = (MCM_FIRST + 21)
 Private Const MCN_FIRST As Long = (-750)
 Private Const MCN_GETDAYSTATE As Long = (MCN_FIRST + 3)
+Private Const UDN_FIRST As Long = (-721)
+Private Const UDN_DELTAPOS As Long = (UDN_FIRST - 1)
 Private Const EN_SETFOCUS As Long = &H100
 Private Const EN_KILLFOCUS As Long = &H200
 Implements IWinSubclass
@@ -1959,6 +1979,12 @@ Select Case wMsg
                             CopyMemory ByVal lParam, NMDS, LenB(NMDS)
                         End If
                     End If
+                Case UDN_DELTAPOS
+                    If GetFocus() <> hWnd Then UCNoSetFocusFwd = True: SetFocusAPI UserControl.hWnd: UCNoSetFocusFwd = False
+                    WindowProcControl = SubclassDefault(hWnd, wMsg, wParam, lParam)
+                    ' Fallback just in case the control would not set the focus automatically.
+                    If GetFocus() = UserControl.hWnd Then SetFocusAPI hWnd
+                    Exit Function
             End Select
         End If
     Case WM_LBUTTONDOWN
@@ -2190,6 +2216,38 @@ Select Case wMsg
         End If
 End Select
 WindowProcCalendar = SubclassDefault(hWnd, wMsg, wParam, lParam)
+Select Case wMsg
+    Case WM_THEMECHANGED, WM_STYLECHANGED
+        Dim ReqRect As RECT
+        SendMessage hWnd, MCM_GETMINREQRECT, 0, ByVal VarPtr(ReqRect)
+        If Not (GetWindowLong(hWnd, GWL_STYLE) And MCS_NOTODAY) = MCS_NOTODAY Then
+            Dim TodayWidth As Long
+            TodayWidth = SendMessage(hWnd, MCM_GETMAXTODAYWIDTH, 0, ByVal 0&)
+            If TodayWidth > (ReqRect.Right - ReqRect.Left) Then ReqRect.Right = ReqRect.Left + TodayWidth
+        End If
+        Dim DropDownHandle As Long
+        If ComCtlsSupportLevel() >= 2 Then
+            Dim DTPI As DATETIMEPICKERINFO
+            DTPI.cbSize = LenB(DTPI)
+            SendMessage DTPickerHandle, DTM_GETDATETIMEPICKERINFO, 0, ByVal VarPtr(DTPI)
+            DropDownHandle = DTPI.hWndDropDown
+        End If
+        If DropDownHandle <> 0 Then
+            Dim RC(0 To 1) As RECT
+            GetWindowRect DropDownHandle, RC(0)
+            GetWindowRect hWnd, RC(1)
+            ReqRect.Right = ReqRect.Right + ((RC(0).Right - RC(0).Left) - (RC(1).Right - RC(1).Left))
+            ReqRect.Bottom = ReqRect.Bottom + ((RC(0).Bottom - RC(0).Top) - (RC(1).Bottom - RC(1).Top))
+            If (GetWindowLong(DropDownHandle, GWL_STYLE) And WS_BORDER) = WS_BORDER Then
+                ' The border is included above but must be added again when unthemed.
+                ReqRect.Right = ReqRect.Right + 2
+                ReqRect.Bottom = ReqRect.Bottom + 2
+            End If
+            SetWindowPos DropDownHandle, 0, 0, 0, (ReqRect.Right - ReqRect.Left), (ReqRect.Bottom - ReqRect.Top), SWP_NOMOVE Or SWP_NOOWNERZORDER Or SWP_NOZORDER
+        Else
+            SetWindowPos hWnd, 0, 0, 0, (ReqRect.Right - ReqRect.Left), (ReqRect.Bottom - ReqRect.Top), SWP_NOMOVE Or SWP_NOOWNERZORDER Or SWP_NOZORDER
+        End If
+End Select
 End Function
 
 Private Function WindowProcEdit(ByVal hWnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
@@ -2345,6 +2403,7 @@ Select Case wMsg
                         Select Case NM.Code
                             Case DTN_DROPDOWN
                                 If CalendarHandle <> 0 Then
+                                    Call SubclassAttach(CalendarHandle, Me, 2)
                                     If EnabledVisualStyles() = True And PropVisualStyles = False Then RemoveVisualStyles CalendarHandle
                                     If ComCtlsSupportLevel() <= 1 Then
                                         Dim dwStyle As Long, dwStyleOld As Long
@@ -2365,12 +2424,7 @@ Select Case wMsg
                                         Else
                                             If (dwStyle And MCS_WEEKNUMBERS) = MCS_WEEKNUMBERS Then dwStyle = dwStyle And Not MCS_WEEKNUMBERS
                                         End If
-                                        If dwStyle <> dwStyleOld Then
-                                            SetWindowLong CalendarHandle, GWL_STYLE, dwStyle
-                                            Dim WndRect As RECT
-                                            SendMessage CalendarHandle, MCM_GETMINREQRECT, 0, ByVal VarPtr(WndRect)
-                                            SetWindowPos CalendarHandle, 0, 0, 0, (WndRect.Right - WndRect.Left), (WndRect.Bottom - WndRect.Top), SWP_NOMOVE
-                                        End If
+                                        If dwStyle <> dwStyleOld Then SetWindowLong CalendarHandle, GWL_STYLE, dwStyle
                                     Else
                                         If PropCalendarDayState = True Then
                                             Dim ArraySize As Long
@@ -2380,7 +2434,6 @@ Select Case wMsg
                                         End If
                                     End If
                                     Me.StartOfWeek = PropStartOfWeek
-                                    Call SubclassAttach(CalendarHandle, Me, 2)
                                 End If
                                 ' There is a focus issue with the calendar. (quickly flash open and then close)
                                 ' But only when the previous focused control was an intrinsic VB.TextBox or VB.ListBox.

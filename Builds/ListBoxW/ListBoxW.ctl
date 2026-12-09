@@ -238,6 +238,7 @@ Private Declare Function CloseThemeData Lib "uxtheme" (ByVal Theme As Long) As L
 Private Const ICC_STANDARD_CLASSES As Long = &H4000
 Private Const RDW_UPDATENOW As Long = &H100, RDW_INVALIDATE As Long = &H1, RDW_ERASE As Long = &H4, RDW_ALLCHILDREN As Long = &H80
 Private Const GWL_STYLE As Long = (-16)
+Private Const GWL_EXSTYLE As Long = (-20)
 Private Const CF_UNICODETEXT As Long = 13
 Private Const TA_RTLREADING = &H100, TA_RIGHT As Long = &H2
 Private Const WS_VISIBLE As Long = &H10000000
@@ -281,6 +282,7 @@ Private Const SB_VERT As Long = 1
 Private Const SB_THUMBPOSITION As Long = 4, SB_THUMBTRACK As Long = 5
 Private Const SB_LINELEFT As Long = 0, SB_LINERIGHT As Long = 1
 Private Const SB_LINEUP As Long = 0, SB_LINEDOWN As Long = 1
+Private Const SIF_RANGE As Long = &H1
 Private Const SIF_POS As Long = &H4
 Private Const SIF_TRACKPOS As Long = &H10
 Private Const RGN_COPY As Long = 5
@@ -449,7 +451,7 @@ Private Sub UserControl_Initialize()
     Call SetVTableHandling(Me, VTableInterfaceInPlaceActiveObject)
     Call SetVTableHandling(Me, VTableInterfacePerPropertyBrowsing)
     ReDim ListBoxItemChecked(0) As Byte
-    ListBoxStateImageSize = (15 * PixelsPerDIP_X())
+    ListBoxStateImageSize = (13 * PixelsPerDIP_X()) + 2
 End Sub
 
 Private Sub UserControl_InitProperties()
@@ -1433,7 +1435,11 @@ Public Property Let ListIndex(ByVal Value As Long)
             End If
         Else
             Changed = CBool(SendMessage(ListBoxHandle, LB_GETCARETINDEX, 0, ByVal 0&) <> Value)
-            If SendMessage(ListBoxHandle, LB_SETCARETINDEX, Value, ByVal 0&) = LB_ERR Then Err.Raise 380
+            If Not Value = -1 Then
+                If SendMessage(ListBoxHandle, LB_SETCARETINDEX, Value, ByVal 0&) = LB_ERR Then Err.Raise 380
+            Else
+                ' Valid no-op.
+            End If
         End If
         If Changed = True Then RaiseEvent Click
     End If
@@ -2385,7 +2391,7 @@ Private Function WindowProcControl(ByVal hWnd As Long, ByVal wMsg As Long, ByVal
                         If lParam = 0 And ((wMsg = WM_HSCROLL And (dwStyle And WS_HSCROLL) = WS_HSCROLL) Or (wMsg = WM_VSCROLL And (dwStyle And WS_VSCROLL) = WS_VSCROLL)) Then
                             Dim SCI As SCROLLINFO, wBar As Long, PrevPos As Long
                             SCI.cbSize = LenB(SCI)
-                            SCI.fMask = SIF_POS Or SIF_TRACKPOS
+                            SCI.fMask = SIF_RANGE Or SIF_POS Or SIF_TRACKPOS
                             If wMsg = WM_HSCROLL Then
                                 wBar = SB_HORZ
                             ElseIf wMsg = WM_VSCROLL Then
@@ -2400,7 +2406,10 @@ Private Function WindowProcControl(ByVal hWnd As Long, ByVal wMsg As Long, ByVal
                                     If PropScrollTrack = True Then SCI.nPos = SCI.nTrackPos
                             End Select
                             If PrevPos <> SCI.nPos Then
-                                If wMsg = WM_HSCROLL And PropMultiColumn = True Then SCI.nPos = SCI.nPos * Me.ItemsPerColumn
+                                If wMsg = WM_HSCROLL And PropMultiColumn = True Then
+                                    If (GetWindowLong(ListBoxHandle, GWL_EXSTYLE) And WS_EX_LEFTSCROLLBAR) = WS_EX_LEFTSCROLLBAR Then SCI.nPos = (((SCI.nMax - SCI.nMin) - 1) - SCI.nPos)
+                                    SCI.nPos = SCI.nPos * Me.ItemsPerColumn
+                                End If
                                 ' SetScrollInfo function not needed as LB_SETTOPINDEX itself will do the scrolling.
                                 SendMessage ListBoxHandle, LB_SETTOPINDEX, SCI.nPos, ByVal 0&
                             End If

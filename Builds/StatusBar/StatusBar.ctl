@@ -1781,7 +1781,7 @@ If Index >= 1 And Index <= PropShadowPanelsCount And Index <= 255 And StatusBarH
         PictureLeft = RC.Left - (PictureWidth + (4 * PixelsPerDIP_X()))
         Call RenderPicture(.Picture, hDC, PictureLeft, PictureTop, PictureWidth, PictureHeight, .PictureRenderFlag)
     End If
-    If Len(Text) > 0 Then
+    If Len(Text) > 0 And StrPtr(Text) <> 0 Then
         Dim Flags As Long
         Flags = DST_TEXT
         If .Enabled = False Then Flags = Flags Or DSS_DISABLED

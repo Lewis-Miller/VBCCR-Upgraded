@@ -942,10 +942,11 @@ If PropBorderStyle <> vbBSNone Then
             End If
             GetThemeTextExtent Theme, .hDC, ButtonPart, GroupBoxState, StrPtr("A"), 1, Format, BoundingRect, ExtentRect
             If PictureHeight <= (ExtentRect.Bottom - ExtentRect.Top) Then
-                ClientRect.Top = ClientRect.Top + ((ExtentRect.Bottom - ExtentRect.Top) / 2)
+                ClientRect.Top = ClientRect.Top + ((ExtentRect.Bottom - ExtentRect.Top) \ 2)
+                PictureTop = PictureTop + (((ExtentRect.Bottom - ExtentRect.Top) - PictureHeight) \ 2)
             Else
-                ClientRect.Top = ClientRect.Top + (PictureHeight / 2)
-                BoundingRect.Top = BoundingRect.Top + ((PictureHeight - (ExtentRect.Bottom - ExtentRect.Top)) / 2)
+                ClientRect.Top = ClientRect.Top + (PictureHeight \ 2)
+                BoundingRect.Top = BoundingRect.Top + ((PictureHeight - (ExtentRect.Bottom - ExtentRect.Top)) \ 2)
             End If
             If Not PropCaption = vbNullString Then
                 GetThemeTextExtent Theme, .hDC, ButtonPart, GroupBoxState, StrPtr(PropCaption), Len(PropCaption), Format, BoundingRect, ExtentRect
@@ -1024,9 +1025,6 @@ If PropBorderStyle <> vbBSNone Then
                 Call RenderPicture(PropPicture, .hDC, PictureLeft, PictureTop, PictureWidth, PictureHeight, FramePictureRenderFlag)
                 ExcludeClipRect .hDC, ExtentRect.Left - (2 * PixelsPerDIP_X()), ExtentRect.Top, ExtentRect.Right + (2 * PixelsPerDIP_X()), ExtentRect.Bottom
             End If
-            If PropTransparent = True And FrameDesignMode = False Then
-                If IsThemeBackgroundPartiallyTransparent(Theme, ButtonPart, GroupBoxState) <> 0 Then DrawThemeParentBackground .hWnd, .hDC, ClientRect
-            End If
             DrawThemeBackground Theme, .hDC, ButtonPart, GroupBoxState, ClientRect, ClientRect
             RemoveClipRgn .hDC
             CloseThemeData Theme
@@ -1034,10 +1032,11 @@ If PropBorderStyle <> vbBSNone Then
             Dim Size As SIZEAPI
             GetTextExtentPoint32 .hDC, ByVal StrPtr("A"), 1, Size
             If PictureHeight <= Size.CY Then
-                ClientRect.Top = ClientRect.Top + (Size.CY / 2)
+                ClientRect.Top = ClientRect.Top + (Size.CY \ 2)
+                PictureTop = PictureTop + ((Size.CY - PictureHeight) \ 2)
             Else
-                ClientRect.Top = ClientRect.Top + (PictureHeight / 2)
-                BoundingRect.Top = BoundingRect.Top + ((PictureHeight - Size.CY) / 2)
+                ClientRect.Top = ClientRect.Top + (PictureHeight \ 2)
+                BoundingRect.Top = BoundingRect.Top + ((PictureHeight - Size.CY) \ 2)
             End If
             If Not PropCaption = vbNullString Then
                 GetTextExtentPoint32 .hDC, ByVal StrPtr(PropCaption), Len(PropCaption), Size
@@ -1125,10 +1124,11 @@ If PropBorderStyle <> vbBSNone Then
         Dim Size As SIZEAPI
         GetTextExtentPoint32 .hDC, ByVal StrPtr("A"), 1, Size
         If PictureHeight <= Size.CY Then
-            ClientRect.Top = ClientRect.Top + (Size.CY / 2)
+            ClientRect.Top = ClientRect.Top + (Size.CY \ 2)
+            PictureTop = PictureTop + ((Size.CY - PictureHeight) \ 2)
         Else
-            ClientRect.Top = ClientRect.Top + (PictureHeight / 2)
-            BoundingRect.Top = BoundingRect.Top + ((PictureHeight - Size.CY) / 2)
+            ClientRect.Top = ClientRect.Top + (PictureHeight \ 2)
+            BoundingRect.Top = BoundingRect.Top + ((PictureHeight - Size.CY) \ 2)
         End If
         If Not PropCaption = vbNullString Then
             GetTextExtentPoint32 .hDC, ByVal StrPtr(PropCaption), Len(PropCaption), Size

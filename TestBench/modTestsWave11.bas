@@ -309,6 +309,12 @@ Public Sub TestSuite_Wave11()
     c1.ToolTipText = "TipCol1"
     AssertEqualStr "Col ToolTipText", c1.ToolTipText, "TipCol1"
     AssertTrue "ItemFromPosition(1) is c1", (f.ListView1.ColumnHeaders.ItemFromPosition(1) Is c1)
+    c1.Position = 2
+    AssertTrue "ColumnHeader.Left reflects visual order after Position=2", (c1.Left > c2.Left)
+    c1.Position = 1
+    f.ListView1.ColumnHeaders.Add 0, "cNull", vbNullString
+    AssertEqualStr "ColumnHeaders.Add vbNullString Text = empty", f.ListView1.ColumnHeaders("cNull").Text, vbNullString
+    f.ListView1.ColumnHeaders.Remove "cNull"
     Set objTag = New clsTestCollection
     objTag.Add "coltag"
     Set c1.Tag = objTag
@@ -372,6 +378,7 @@ Public Sub TestSuite_Wave11()
     Set sub2 = it1.ListSubItems.Add(, "s2", "Sub2")
     AssertEqualLong "ListSubItems.Count = 2", it1.ListSubItems.Count, 2
     AssertEqualStr "ListSubItem.Text", sub1.Text, "100"
+    AssertEqualStr "ListSubItem default Text property", CStr(sub1), sub1.Text
     AssertEqualLong "ListSubItem.ReportIconIndex = 1", sub1.ReportIconIndex, 1
     AssertEqualLong "ListSubItem default ReportIcon = 0", CLng(sub2.ReportIcon), 0
     sub1.Key = "S1"

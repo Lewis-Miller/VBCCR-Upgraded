@@ -53,7 +53,7 @@ Private Const E_UNEXPECTED As Long = &H8000FFFF
 Private Const S_FALSE As Long = &H1
 Private Const S_OK As Long = &H0
 
-Private VTableIPAO(0 To 9) As Long, VTableIPAOData As VTableIPAODataStruct
+Private VTableIPAO(0 To 9) As Long, VTableIPAOData As VTableIPAODataStruct, VTableInPlaceObject(0 To 8) As Long, OriginalVTableInPlaceObject As Long
 Private VTableControl(0 To 6) As Long, OriginalVTableControl As Long
 Private VTablePPB(0 To 6) As Long, OriginalVTablePPB As Long
 Private VTableEnumVARIANT(0 To 6) As Long
@@ -62,7 +62,10 @@ Public Sub SetVTableHandling(ByVal This As Object, ByVal OLEInterface As VTableI
     If This Is Nothing Then Exit Sub
     Select Case OLEInterface
         Case VTableInterfaceInPlaceActiveObject
-            If VTableHandlingSupported(This, VTableInterfaceInPlaceActiveObject) = True Then VTableIPAOData.RefCount = VTableIPAOData.RefCount + 1
+            If VTableHandlingSupported(This, VTableInterfaceInPlaceActiveObject) = True Then
+                VTableIPAOData.RefCount = VTableIPAOData.RefCount + 1
+                Call ReplaceInPlaceObject(This)
+            End If
         Case VTableInterfaceControl
             If VTableHandlingSupported(This, VTableInterfaceControl) = True Then Call ReplaceIOleControl(This)
         Case VTableInterfacePerPropertyBrowsing
@@ -76,6 +79,7 @@ Public Sub RemoveVTableHandling(ByVal This As Object, ByVal OLEInterface As VTab
         Case VTableInterfaceInPlaceActiveObject
             If VTableHandlingSupported(This, VTableInterfaceInPlaceActiveObject) = True Then
                 If VTableIPAOData.RefCount > 0 Then VTableIPAOData.RefCount = VTableIPAOData.RefCount - 1
+                Call RestoreInPlaceObject(This)
                 If VTableIPAOData.RefCount = 0 Then Call DeActivateIPAO
             End If
         Case VTableInterfaceControl
@@ -94,6 +98,8 @@ Public Sub StopVTableHandling(ByVal OLEInterface As VTableInterfaceConstants)
             End If
             Set VTableIPAOData.OriginalIOleIPAO = Nothing
             Set VTableIPAOData.IOleIPAO = Nothing
+            OriginalVTableInPlaceObject = 0
+            VTableInPlaceObject(0) = 0
         Case VTableInterfaceControl
             OriginalVTableControl = 0
             VTableControl(0) = 0
@@ -110,9 +116,11 @@ Private Function VTableHandlingSupported(ByRef This As Object, ByVal OLEInterfac
         Case VTableInterfaceInPlaceActiveObject
             Dim ShadowIOleIPAO As OLEGuids.IOleInPlaceActiveObject
             Dim ShadowIOleInPlaceActiveObjectVB As OLEGuids.IOleInPlaceActiveObjectVB
+            Dim ShadowIOleInPlaceObject As OLEGuids.IOleInPlaceObject
             Set ShadowIOleIPAO = This
             Set ShadowIOleInPlaceActiveObjectVB = This
-            VTableHandlingSupported = Not CBool(ShadowIOleIPAO Is Nothing Or ShadowIOleInPlaceActiveObjectVB Is Nothing)
+            Set ShadowIOleInPlaceObject = This
+            VTableHandlingSupported = Not CBool(ShadowIOleIPAO Is Nothing Or ShadowIOleInPlaceActiveObjectVB Is Nothing Or ShadowIOleInPlaceObject Is Nothing)
         Case VTableInterfaceControl
             Dim ShadowIOleControl As OLEGuids.IOleControl
             Dim ShadowIOleControlVB As OLEGuids.IOleControlVB
@@ -200,7 +208,7 @@ Public Sub ActivateIPAO(ByVal This As Object)
     If PropOleInPlaceSite Is Nothing Then Exit Sub
     PropOleInPlaceSite.GetWindowContext PropOleInPlaceFrame, PropOleInPlaceUIWindow, VarPtr(PosRect), VarPtr(ClipRect), VarPtr(FrameInfo)
     If PropOleInPlaceFrame Is Nothing Then Exit Sub
-    If VTableIPAOData.RefCount > 0 Then
+    If VTableIPAOData.RefCount > 0 And VTableIsInIDE() = False Then
         With VTableIPAOData
             .VTable = GetVTableIPAO()
             Set .OriginalIOleIPAO = This
@@ -361,6 +369,61 @@ Private Function IOleIPAO_EnableModeless(ByRef This As VTableIPAODataStruct, ByV
         Exit Function
     End If
     IOleIPAO_EnableModeless = This.OriginalIOleIPAO.EnableModeless(Enable)
+End Function
+
+Private Sub ReplaceInPlaceObject(ByVal This As OLEGuids.IOleInPlaceObject)
+    Dim pCur As Long
+    Dim pNew As Long
+    If VTableIsInIDE() Then Exit Sub
+    If This Is Nothing Then Exit Sub
+    CopyMemory pCur, ByVal ObjPtr(This), 4
+    If VTableInPlaceObject(0) <> 0 And pCur = VarPtr(VTableInPlaceObject(0)) Then Exit Sub
+    If OriginalVTableInPlaceObject = 0 Then OriginalVTableInPlaceObject = pCur
+    pNew = GetVTableInPlaceObject()
+    CopyMemory ByVal ObjPtr(This), pNew, 4
+End Sub
+
+Private Sub RestoreInPlaceObject(ByVal This As OLEGuids.IOleInPlaceObject)
+    Dim pCur As Long
+    If VTableIsInIDE() Then Exit Sub
+    If This Is Nothing Or OriginalVTableInPlaceObject = 0 Then Exit Sub
+    CopyMemory pCur, ByVal ObjPtr(This), 4
+    If VTableInPlaceObject(0) <> 0 And pCur = VarPtr(VTableInPlaceObject(0)) Then
+        CopyMemory ByVal ObjPtr(This), OriginalVTableInPlaceObject, 4
+    End If
+End Sub
+
+Private Function GetVTableInPlaceObject() As Long
+    If VTableInPlaceObject(0) = 0 Then
+        If OriginalVTableInPlaceObject <> 0 Then CopyMemory VTableInPlaceObject(0), ByVal OriginalVTableInPlaceObject, 9 * 4
+        VTableInPlaceObject(6) = ProcPtr(AddressOf InPlaceObject_UIDeactivate)
+    End If
+    GetVTableInPlaceObject = VarPtr(VTableInPlaceObject(0))
+End Function
+
+Private Function InPlaceObject_UIDeactivate(ByRef This As Long) As Long
+    If OriginalVTableInPlaceObject = 0 Then
+        InPlaceObject_UIDeactivate = E_UNEXPECTED
+        Exit Function
+    End If
+    InPlaceObject_UIDeactivate = Original_InPlaceObject_UIDeactivate(This)
+    If InPlaceObject_UIDeactivate = S_OK Then Call DeActivateIPAO
+End Function
+
+Private Function Original_InPlaceObject_UIDeactivate(ByRef This As Long) As Long
+    If OriginalVTableInPlaceObject <> 0 Then
+        Dim RetVal As Variant, hResult As Long
+        This = OriginalVTableInPlaceObject
+        hResult = DispCallFunc(VarPtr(This), 6 * 4, CC_STDCALL, vbLong, 0, 0, 0, RetVal)
+        This = GetVTableInPlaceObject()
+        If hResult = S_OK Then
+            Original_InPlaceObject_UIDeactivate = CLng(RetVal)
+        Else
+            Original_InPlaceObject_UIDeactivate = hResult
+        End If
+    Else
+        Original_InPlaceObject_UIDeactivate = E_UNEXPECTED
+    End If
 End Function
 
 Private Sub ReplaceIOleControl(ByVal This As OLEGuids.IOleControl)

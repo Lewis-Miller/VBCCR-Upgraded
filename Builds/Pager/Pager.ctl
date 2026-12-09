@@ -151,6 +151,7 @@ Private Const RDW_UPDATENOW As Long = &H100, RDW_INVALIDATE As Long = &H1, RDW_E
 Private Const GWL_STYLE As Long = (-16)
 Private Const WS_VISIBLE As Long = &H10000000
 Private Const WS_CHILD As Long = &H40000000
+Private Const WS_CLIPCHILDREN As Long = &H2000000
 Private Const WS_EX_LAYOUTRTL As Long = &H400000
 Private Const SW_HIDE As Long = &H0
 Private Const GA_PARENT As Long = 1
@@ -609,6 +610,7 @@ End Property
 
 Public Property Let BackColor(ByVal Value As OLE_COLOR)
 PropBackColor = Value
+UserControl.BackColor = Value
 If PagerHandle <> 0 Then SendMessage PagerHandle, PGM_SETBKCOLOR, 0, ByVal WinColor(PropBackColor)
 UserControl.PropertyChanged "BackColor"
 End Property
@@ -979,7 +981,7 @@ End Property
 Private Sub CreatePager()
 If PagerHandle <> 0 Then Exit Sub
 Dim dwStyle As Long, dwExStyle As Long
-dwStyle = WS_CHILD Or WS_VISIBLE
+dwStyle = WS_CHILD Or WS_VISIBLE Or WS_CLIPCHILDREN
 If PropRightToLeft = True And PropRightToLeftLayout = True Then dwExStyle = dwExStyle Or WS_EX_LAYOUTRTL
 If PropOLEDragDropScroll = True Then dwStyle = dwStyle Or PGS_DRAGNDROP
 Select Case PropOrientation

@@ -481,7 +481,11 @@ End Sub
 Private Sub Form_Load()
 Call SetupVisualStylesFixes(Me)
 If InIDE() = True Then
-    Animation1.LoadFile AppPath() & "Resources\AnimationDemo.avi"
+    If FileExists(AppPath() & "Resources\AnimationDemo.avi") = True Then
+        Animation1.LoadFile AppPath() & "Resources\AnimationDemo.avi"
+    ElseIf FileExists(AppPath() & "..\Resources\AnimationDemo.avi") = True Then
+        Animation1.LoadFile AppPath() & "..\Resources\AnimationDemo.avi"
+    End If
 Else
     Animation1.LoadRes 100
 End If

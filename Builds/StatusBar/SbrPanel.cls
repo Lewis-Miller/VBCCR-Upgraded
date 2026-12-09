@@ -87,6 +87,7 @@ End Property
 
 Public Property Get Text() As String
 Attribute Text.VB_Description = "Returns/sets the text of the panel."
+Attribute Text.VB_UserMemId = 0
 If IsAttached() = True Then
     Dim Obj As StatusBar
     Set Obj = ShadowStatusBar

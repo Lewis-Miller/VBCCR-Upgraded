@@ -3531,7 +3531,7 @@ End Sub
 
 Public Function ContainerKeyDown(ByRef KeyCode As Integer, ByRef Shift As Integer) As TbrButton
 Attribute ContainerKeyDown.VB_Description = "Provides accelerator key access by forwarding the key down events of the container. The key preview property need to be set to true by a form container."
-If ToolBarHandle = 0 Or Shift <> vbAltMask Then Exit Function
+If ToolBarHandle = 0 Or (Shift <> vbAltMask And Shift <> (vbAltMask Or vbShiftMask)) Then Exit Function
 If IsWindowEnabled(ToolBarHandle) = 0 Or IsWindowVisible(ToolBarHandle) = 0 Then Exit Function
 Dim ID As Long, Accel As Integer, Count As Long, TBBI As TBBUTTONINFO, VK As Integer
 Count = SendMessage(ToolBarHandle, TB_BUTTONCOUNT, 0, ByVal 0&)
@@ -3544,7 +3544,7 @@ If Count > 0 Then
         ID = GetButtonID(i)
         If ID > 0 Then
             SendMessage ToolBarHandle, TB_GETBUTTONINFO, ID, ByVal VarPtr(TBBI)
-            If (.fsState And TBSTATE_ENABLED) <> 0 And (.fsState And TBSTATE_HIDDEN) = 0 And (.fsStyle And BTNS_NOPREFIX) = 0 Then
+            If (.fsState And TBSTATE_ENABLED) <> 0 And (.fsState And TBSTATE_HIDDEN) = 0 And (.fsStyle And BTNS_SEP) = 0 And (.fsStyle And BTNS_NOPREFIX) = 0 Then
                 Accel = AccelCharCode(GetButtonText(ID))
                 If Accel <> 0 Then
                     VK = VkKeyScan(Accel)
