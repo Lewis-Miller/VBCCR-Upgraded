@@ -1,6 +1,12 @@
 List of revisions (VBCCR-Upgraded):
 Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-Jun-2020).
 
+10-Dec-2026
+- ListView Column Headers property page ProgID fix:
+
+  - Renamed PPListViewColumnHeaders.pag to PPListViewColHeaders.pag (20 chars) and updated ListView.ctx/ListView.ctl so projects with names up to 18 characters stay within VB6's 39-character ProgID limit
+
+
 09-Dec-2026
 - IDE Stop stability & core subclassing/focus fixes:
 

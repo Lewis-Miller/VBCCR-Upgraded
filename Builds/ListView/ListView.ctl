@@ -9,7 +9,7 @@ Begin VB.UserControl ListView
    ScaleHeight     =   120
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   160
-   ToolboxBitmap   =   "ListView.ctx":008E
+   ToolboxBitmap   =   "ListView.ctx":008B
    Begin VB.Timer TimerImageList 
       Enabled         =   0   'False
       Interval        =   1
