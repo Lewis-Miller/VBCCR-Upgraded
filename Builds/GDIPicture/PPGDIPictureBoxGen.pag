@@ -1,5 +1,5 @@
 VERSION 5.00
-Begin VB.PropertyPage PPGDIPictureBoxGeneral 
+Begin VB.PropertyPage PPGDIPictureBoxGen 
    Caption         =   "General"
    ClientHeight    =   3480
    ClientLeft      =   0
@@ -136,7 +136,7 @@ Begin VB.PropertyPage PPGDIPictureBoxGeneral
       Width           =   960
    End
 End
-Attribute VB_Name = "PPGDIPictureBoxGeneral"
+Attribute VB_Name = "PPGDIPictureBoxGen"
 Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = False

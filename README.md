@@ -14,13 +14,13 @@ All four new controls can be explored interactively in [`Demo/ComCtlsDemo.vbp`](
 
 1. **`GDIPictureBox` & `GDIPicture`** (`Builds\GDIPicture\`)
    - Modern GDI+ image control and standalone `GDIPicture` class supporting PNG, JPEG, GIF, BMP, TIFF, ICO, and alpha-channel transparency without external DLL wrappers.
-   - Includes a refcounted `GdiplusStartup`/`GdiplusShutdown` lifetime manager (`GDIPictureBase.bas`), ARGB color helpers, encoder CLSID lookup, memory `IStream` loading, zero-lock Unicode file reading, and `PPGDIPictureBoxGeneral.pag`.
+   - Includes a refcounted `GdiplusStartup`/`GdiplusShutdown` lifetime manager (`GDIPictureBase.bas`), ARGB color helpers, encoder CLSID lookup, memory `IStream` loading, zero-lock Unicode file reading, and `PPGDIPictureBoxGen.pag`.
 2. **`ScrollBar`** (`Builds\ScrollBar\`)
    - Standalone Unicode/ComCtl32-themed horizontal and vertical scrollbar control (`ScrollBar.ctl` + `PPScrollBarGeneral.pag`) with 32-bit `Min`/`Max`/`LargeChange`/`Value` support and smooth thumb tracking.
 3. **`ScrollViewport`** (`Builds\ScrollViewport\`)
-   - Scrollable container UserControl (`ScrollViewport.ctl` + `PPScrollViewportGeneral.pag`) for hosting child VB6/VBCCR controls with automatic or manual scrollbars, mouse-wheel scrolling, and smooth viewport panning.
+   - Scrollable container UserControl (`ScrollViewport.ctl` + `PPScrollViewportGen.pag`) for hosting child VB6/VBCCR controls with automatic or manual scrollbars, mouse-wheel scrolling, and smooth viewport panning.
 4. **`ToggleSwitch`** (`Builds\ToggleSwitch\`)
-   - Modern Windows-style on/off toggle switch UserControl (`ToggleSwitch.ctl` + `PPToggleSwitchGeneral.pag`) with customizable colors, labels, keyboard navigation, and smooth visual state rendering.
+   - Modern Windows-style on/off toggle switch UserControl (`ToggleSwitch.ctl` + `PPToggleSwitchGen.pag`) with customizable colors, labels, keyboard navigation, and smooth visual state rendering.
 
 ---
 
@@ -93,7 +93,7 @@ Add the **5-file core** above plus the files listed for each control:
 | 7 | `DTPicker` | `Builds\DTPicker\` | `DTPicker.ctl`, `PPDTPickerGeneral.pag` |
 | 8 | `FontCombo` | `Builds\FontCombo\` | `FontCombo.ctl`, **`FontComboBase.bas`** |
 | 9 | `FrameW` | `Builds\FrameW\` | `FrameW.ctl` |
-| 10 | **`GDIPictureBox`** *(New)* | `Builds\GDIPicture\` | `GDIPictureBox.ctl`, `GDIPicture.cls`, **`GDIPictureBase.bas`**, `PPGDIPictureBoxGeneral.pag` |
+| 10 | **`GDIPictureBox`** *(New)* | `Builds\GDIPicture\` | `GDIPictureBox.ctl`, `GDIPicture.cls`, **`GDIPictureBase.bas`**, `PPGDIPictureBoxGen.pag` |
 | 11 | `HotKey` | `Builds\HotKey\` | `HotKey.ctl` |
 | 12 | `ImageCombo` | `Builds\ImageCombo\` | `ImageCombo.ctl`, `ImcComboItem.cls`, `ImcComboItems.cls`, `PPImageComboGeneral.pag` |
 | 13 | `ImageList` | `Builds\ImageList\` | `ImageList.ctl`, `ImlListImage.cls`, `ImlListImages.cls`, `PPImageListGeneral.pag`, `PPImageListImages.pag` |
@@ -109,14 +109,14 @@ Add the **5-file core** above plus the files listed for each control:
 | 23 | `ProgressBar` | `Builds\ProgressBar\` | `ProgressBar.ctl`, `PPProgressBarGeneral.pag` |
 | 24 | `RichTextBox` | `Builds\RichTextBox\` | `RichTextBox.ctl`, **`RichTextBoxBase.bas`**, `PPRichTextBoxGeneral.pag` |
 | 25 | **`ScrollBar`** *(New)* | `Builds\ScrollBar\` | `ScrollBar.ctl`, `PPScrollBarGeneral.pag` |
-| 26 | **`ScrollViewport`** *(New)* | `Builds\ScrollViewport\` | `ScrollViewport.ctl`, `PPScrollViewportGeneral.pag` |
+| 26 | **`ScrollViewport`** *(New)* | `Builds\ScrollViewport\` | `ScrollViewport.ctl`, `PPScrollViewportGen.pag` |
 | 27 | `Slider` | `Builds\Slider\` | `Slider.ctl`, `PPSliderAppearance.pag`, `PPSliderGeneral.pag` |
 | 28 | `SpinBox` | `Builds\SpinBox\` | `SpinBox.ctl`, `PPSpinBoxGeneral.pag` |
 | 29 | `StatusBar` | `Builds\StatusBar\` | `StatusBar.ctl`, `SbrPanel.cls`, `SbrPanelProperties.cls`, `SbrPanels.cls`, `PPStatusBarGeneral.pag`, `PPStatusBarPanels.pag` |
 | 30 | `SysInfo` | `Builds\SysInfo\` | `SysInfo.ctl` |
 | 31 | `TabStrip` | `Builds\TabStrip\` | `TabStrip.ctl`, `TbsTab.cls`, `TbsTabs.cls`, `PPTabStripGeneral.pag`, `PPTabStripTabs.pag` |
 | 32 | `TextBoxW` | `Builds\TextBoxW\` | `TextBoxW.ctl`, `PPTextBoxWText.pag` |
-| 33 | **`ToggleSwitch`** *(New)* | `Builds\ToggleSwitch\` | `ToggleSwitch.ctl`, `PPToggleSwitchGeneral.pag` |
+| 33 | **`ToggleSwitch`** *(New)* | `Builds\ToggleSwitch\` | `ToggleSwitch.ctl`, `PPToggleSwitchGen.pag` |
 | 34 | `ToolBar` | `Builds\ToolBar\` | `ToolBar.ctl`, `TbrButton.cls`, `TbrButtonMenu.cls`, `TbrButtonMenus.cls`, `TbrButtonProperties.cls`, `TbrButtons.cls`, `PPToolBarGeneral.pag`, `PPToolBarButtons.pag` |
 | 35 | `TreeView` | `Builds\TreeView\` | `TreeView.ctl`, **`TreeViewBase.bas`**, `TvwNode.cls`, `TvwNodes.cls`, `PPTreeViewGeneral.pag` |
 | 36 | `UpDown` | `Builds\UpDown\` | `UpDown.ctl`, `PPUpDownGeneral.pag` |

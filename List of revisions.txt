@@ -2,9 +2,11 @@ List of revisions (VBCCR-Upgraded):
 Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-Jun-2020).
 
 10-Dec-2026
-- ListView Column Headers property page ProgID fix:
+- Property page ProgID length fixes (all pages <= 20 chars):
 
   - Renamed PPListViewColumnHeaders.pag to PPListViewColHeaders.pag (20 chars) and updated ListView.ctx/ListView.ctl so projects with names up to 18 characters stay within VB6's 39-character ProgID limit
+
+  - Shortened new-control property pages PPScrollViewportGeneral.pag -> PPScrollViewportGen.pag (19 chars), PPGDIPictureBoxGeneral.pag -> PPGDIPictureBoxGen.pag (18 chars), and PPToggleSwitchGeneral.pag -> PPToggleSwitchGen.pag (17 chars) along with their .ctx/.ctl references so no property page in the repo exceeds 20 characters
 
 
 09-Dec-2026

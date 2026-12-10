@@ -13,7 +13,7 @@ Begin VB.UserControl ScrollViewport
    ScaleHeight     =   160
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   240
-   ToolboxBitmap   =   "ScrollViewport.ctx":0040
+   ToolboxBitmap   =   "ScrollViewport.ctx":003C
 End
 Attribute VB_Name = "ScrollViewport"
 Attribute VB_GlobalNameSpace = False

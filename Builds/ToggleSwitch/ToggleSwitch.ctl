@@ -10,7 +10,7 @@ Begin VB.UserControl ToggleSwitch
    ScaleHeight     =   24
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   160
-   ToolboxBitmap   =   "ToggleSwitch.ctx":003B
+   ToolboxBitmap   =   "ToggleSwitch.ctx":0037
 End
 Attribute VB_Name = "ToggleSwitch"
 Attribute VB_GlobalNameSpace = False

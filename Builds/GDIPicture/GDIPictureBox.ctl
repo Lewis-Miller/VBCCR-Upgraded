@@ -12,7 +12,7 @@ Begin VB.UserControl GDIPictureBox
    ScaleHeight     =   120
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   160
-   ToolboxBitmap   =   "GDIPictureBox.ctx":002D
+   ToolboxBitmap   =   "GDIPictureBox.ctx":0029
 End
 Attribute VB_Name = "GDIPictureBox"
 Attribute VB_GlobalNameSpace = False
