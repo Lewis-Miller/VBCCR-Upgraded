@@ -219,8 +219,8 @@ Public Sub ActivateIPAO(ByVal This As Object)
     Else
         Set PropOleInPlaceActiveObject = This
     End If
-    PropOleInPlaceFrame.SetActiveObject PropOleInPlaceActiveObject, vbNullString
-    If Not PropOleInPlaceUIWindow Is Nothing Then PropOleInPlaceUIWindow.SetActiveObject PropOleInPlaceActiveObject, vbNullString
+    CallSetActiveObject ObjPtr(PropOleInPlaceFrame), PropOleInPlaceActiveObject
+    If Not PropOleInPlaceUIWindow Is Nothing Then CallSetActiveObject ObjPtr(PropOleInPlaceUIWindow), PropOleInPlaceActiveObject
 CATCH_EXCEPTION:
 End Sub
 
@@ -241,12 +241,31 @@ Public Sub DeActivateIPAO(Optional ByVal This As Object = Nothing)
     Set PropOleInPlaceSite = PropOleObject.GetClientSite
     If Not PropOleInPlaceSite Is Nothing Then
         PropOleInPlaceSite.GetWindowContext PropOleInPlaceFrame, PropOleInPlaceUIWindow, VarPtr(PosRect), VarPtr(ClipRect), VarPtr(FrameInfo)
-        If Not PropOleInPlaceFrame Is Nothing Then PropOleInPlaceFrame.SetActiveObject Nothing, vbNullString
-        If Not PropOleInPlaceUIWindow Is Nothing Then PropOleInPlaceUIWindow.SetActiveObject Nothing, vbNullString
+        If Not PropOleInPlaceFrame Is Nothing Then CallSetActiveObject ObjPtr(PropOleInPlaceFrame), Nothing
+        If Not PropOleInPlaceUIWindow Is Nothing Then CallSetActiveObject ObjPtr(PropOleInPlaceUIWindow), Nothing
     End If
 CATCH_EXCEPTION:
     Set VTableIPAOData.OriginalIOleIPAO = Nothing
     Set VTableIPAOData.IOleIPAO = Nothing
+End Sub
+
+Private Sub CallSetActiveObject(ByVal pUIWindow As Long, ByVal ActiveObj As OLEGuids.IOleInPlaceActiveObject)
+    If pUIWindow = 0 Then Exit Sub
+    Dim vParam(0 To 1) As Variant
+    Dim vType(0 To 1) As Integer
+    Dim vPtr(0 To 1) As Long
+    Dim RetVal As Variant
+    If ActiveObj Is Nothing Then
+        vParam(0) = CLng(0)
+    Else
+        vParam(0) = CLng(ObjPtr(ActiveObj))
+    End If
+    vParam(1) = CLng(0)
+    vType(0) = vbLong
+    vType(1) = vbLong
+    vPtr(0) = VarPtr(vParam(0))
+    vPtr(1) = VarPtr(vParam(1))
+    DispCallFunc pUIWindow, 8 * 4, CC_STDCALL, vbLong, 2, VarPtr(vType(0)), VarPtr(vPtr(0)), RetVal
 End Sub
 
 Private Function GetVTableIPAO() As Long
@@ -657,9 +676,29 @@ End Sub
 
 Public Function GetDispID(ByVal This As Object, ByRef MethodName As String) As Long
     If This Is Nothing Then Exit Function
-    Dim IDispatch As OLEGuids.IDispatch, IID_NULL As OLEGuids.OLECLSID
-    Set IDispatch = This
-    IDispatch.GetIDsOfNames IID_NULL, MethodName, 1, 0, GetDispID
+    Dim IID_NULL As OLEGuids.OLECLSID
+    Dim lpName As Long
+    Dim DispID As Long
+    Dim vParam(0 To 4) As Variant
+    Dim vType(0 To 4) As Integer
+    Dim vPtr(0 To 4) As Long
+    Dim RetVal As Variant
+    Dim hResult As Long
+    Dim i As Long
+    lpName = StrPtr(MethodName)
+    vParam(0) = CLng(VarPtr(IID_NULL))
+    vParam(1) = CLng(VarPtr(lpName))
+    vParam(2) = CLng(1)
+    vParam(3) = CLng(0)
+    vParam(4) = CLng(VarPtr(DispID))
+    For i = 0 To 4
+        vType(i) = vbLong
+        vPtr(i) = VarPtr(vParam(i))
+    Next i
+    hResult = DispCallFunc(ObjPtr(This), 5 * 4, CC_STDCALL, vbLong, 5, VarPtr(vType(0)), VarPtr(vPtr(0)), RetVal)
+    If hResult = S_OK Then
+        If CLng(RetVal) = S_OK Then GetDispID = DispID
+    End If
 End Function
 
 Private Function GetVTablePPB() As Long

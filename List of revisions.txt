@@ -4,7 +4,7 @@ Upgraded, standalone Std-EXE edition based on Krool's ComCtlsDemo baseline (07-J
 09-Dec-2026
 - IDE Stop stability & core subclassing/focus fixes:
 
-  - (VTableHandle): skipped active-object replacement inside the VB6 IDE so clicking Stop after a runtime error no longer crashes vb6.exe, and added focus-deactivation cleanup for compiled EXEs while staying compatible with the existing OLEGuids.tlb
+  - (VTableHandle): skipped active-object replacement inside the VB6 IDE so clicking Stop after a runtime error no longer crashes vb6.exe, added focus-deactivation cleanup for compiled EXEs, and made SetActiveObject/GetDispID calls compatible with both the 2020 and 2025/2026 OLEGuids.tlb
 
   - (modSubclass): added error guarding around subclass callbacks, added ComCtl32 ordinal fallback for subclass removal and default dispatch, and made design-mode subclass cleanup unhook itself on window destroy
 
